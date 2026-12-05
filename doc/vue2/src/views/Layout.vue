@@ -313,6 +313,9 @@
 				.userinfo-inner {
 					cursor: pointer;
 					color:#fff;
+					/* dropdown trigger 会带 tabindex，hover 展开时浏览器会画默认 focus 描边；蓝底上看起来是白色边框 */
+					outline: none;
+					&:focus, &:focus-visible { outline: none; }
 					.avatar {
 						width: 40px;
 						height: 40px;
