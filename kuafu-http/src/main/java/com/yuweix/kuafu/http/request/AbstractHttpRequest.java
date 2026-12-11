@@ -431,7 +431,7 @@ public abstract class AbstractHttpRequest<T extends AbstractHttpRequest<T>> impl
             Runtime.getRuntime().addShutdownHook(hook);
             defaultHttpClientShutdownHook = hook;
         } catch (IllegalStateException ex) {
-            log.warn("注册默认HttpClient关闭钩子失败, Error: {}", ex.getMessage());
+            log.error("注册默认HttpClient关闭钩子失败, Error: {}", ex.getMessage());
         }
     }
 
@@ -445,7 +445,7 @@ public abstract class AbstractHttpRequest<T extends AbstractHttpRequest<T>> impl
             Runtime.getRuntime().removeShutdownHook(hook);
         } catch (IllegalStateException ex) {
             // JVM正在关闭，钩子已执行或正在执行
-            log.debug("移除默认HttpClient关闭钩子失败, Error: {}", ex.getMessage());
+            log.error("移除默认HttpClient关闭钩子失败, Error: {}", ex.getMessage());
         }
     }
 }
