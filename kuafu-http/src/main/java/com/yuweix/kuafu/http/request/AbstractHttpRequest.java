@@ -41,8 +41,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.servlet.http.Cookie;
+import java.lang.reflect.Array;
 import java.lang.reflect.Type;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -85,9 +88,40 @@ public abstract class AbstractHttpRequest<T extends AbstractHttpRequest<T>> impl
 	};
 
 	/**
-	 * 默认HttpClient单例
+	 * 日志中允许打印的最大响应体字符数，超出部分截断
+	 */
+	private static final int MAX_LOG_BODY_CHARS = 2000;
+
+	/**
+	 * 集合/Map/数组元素个数超过该值时不再序列化，只打印类型与数量
+	 */
+	private static final int MAX_LOG_BODY_ELEMENTS = 100;
+
+	/**
+	 * 默认HttpClient单例，为null且未被关闭时按需创建
 	 */
 	private static final AtomicReference<CloseableHttpClient> DEFAULT_HTTP_CLIENT_REF = new AtomicReference<>();
+
+	/**
+	 * 默认HttpClient生命周期锁：创建、设置、释放串行化
+	 */
+	private static final Object DEFAULT_HTTP_CLIENT_LOCK = new Object();
+
+	/**
+	 * 当前默认HttpClient是否由本类创建，只有本类创建的实例才由本类负责关闭
+	 */
+	private static boolean defaultHttpClientOwned = false;
+
+	/**
+	 * 默认HttpClient是否已释放。释放后不再自动重建，避免在JVM退出或容器销毁阶段
+	 * 又创建出无人关闭的连接池
+	 */
+	private static boolean defaultHttpClientClosed = false;
+
+	/**
+	 * 本类注册的关闭钩子，释放时移除，避免ClassLoader无法回收、热部署时钩子累积
+	 */
+	private static volatile Thread defaultHttpClientShutdownHook;
 
 
 	protected AbstractHttpRequest() {
@@ -240,27 +274,84 @@ public abstract class AbstractHttpRequest<T extends AbstractHttpRequest<T>> impl
 			return new ErrorHttpResponse<>(HttpStatus.SC_INTERNAL_SERVER_ERROR, ex.toString());
 		} finally {
 			long endTime = System.currentTimeMillis();
-			log.info("Http请求结束, url: {}, method: {}, status: {}, body: {}, 耗时: {}ms", url, method
-					, resp == null ? "" : resp.getStatus(), resp == null || resp.getBody() == null ? "" : jsonParser.toJson(resp.getBody())
-					, endTime - startTime);
+			if (log.isInfoEnabled()) {
+				try {
+					log.info("Http请求结束, url: {}, method: {}, status: {}, body: {}, 耗时: {}ms", url, method
+							, resp == null ? "" : resp.getStatus()
+							, resp == null ? "" : buildLogBody(resp.getBody())
+							, endTime - startTime);
+				} catch (Throwable ex) {
+					log.error("Http请求日志打印失败, url: {}, Error: {}", url, ex.toString());
+				}
+			}
 		}
 	}
 
 	/**
-	 * 获取默认的HttpClient（单例）
+	 * 构造用于日志输出的响应体：二进制只打印长度，超大集合只打印数量，文本类截断，序列化异常不影响主流程
+	 */
+	private String buildLogBody(Object body) {
+		if (body == null) {
+			return "";
+		}
+		try {
+			if (body instanceof byte[]) {
+				return "<binary length=" + ((byte[]) body).length + ">";
+			}
+			int size = elementSize(body);
+			if (size > MAX_LOG_BODY_ELEMENTS) {
+				return "<" + body.getClass().getSimpleName() + " size=" + size + ">";
+			}
+			String text = body instanceof CharSequence ? body.toString() : jsonParser.toJson(body);
+			if (text == null) {
+				return "";
+			}
+			if (text.length() > MAX_LOG_BODY_CHARS) {
+				return text.substring(0, MAX_LOG_BODY_CHARS) + "...<truncated, totalLength=" + text.length() + ">";
+			}
+			return text;
+		} catch (Throwable ex) {
+			return "<serialize failed: " + ex.getClass().getSimpleName() + ">";
+		}
+	}
+
+	/**
+	 * 获取集合/Map/数组的元素个数，非容器类型返回 -1
+	 */
+	private static int elementSize(Object body) {
+		if (body instanceof Collection) {
+			return ((Collection<?>) body).size();
+		}
+		if (body instanceof Map) {
+			return ((Map<?, ?>) body).size();
+		}
+		if (body.getClass().isArray()) {
+			return Array.getLength(body);
+		}
+		return -1;
+	}
+
+	/**
+	 * 获取默认的HttpClient（单例）。优先使用外部设置的实例，否则按需创建并归本类所有
 	 */
 	private static CloseableHttpClient getDefaultHttpClient() {
 		CloseableHttpClient client = DEFAULT_HTTP_CLIENT_REF.get();
 		if (client != null) {
 			return client;
 		}
-		synchronized (AbstractHttpRequest.class) {
+		synchronized (DEFAULT_HTTP_CLIENT_LOCK) {
 			client = DEFAULT_HTTP_CLIENT_REF.get();
 			if (client != null) {
 				return client;
 			}
+			if (defaultHttpClientClosed) {
+				throw new IllegalStateException("默认的HttpClient已关闭，请通过 httpClient(...) 指定客户端"
+						+ "，或先调用 setDefaultHttpClient(...) 重新设置");
+			}
 			client = createDefaultHttpClient();
+			defaultHttpClientOwned = true;
 			DEFAULT_HTTP_CLIENT_REF.set(client);
+			registerDefaultHttpClientShutdownHook();
 			return client;
 		}
 	}
@@ -299,18 +390,62 @@ public abstract class AbstractHttpRequest<T extends AbstractHttpRequest<T>> impl
 		return httpClient;
 	}
 
+	/**
+	 * 关闭并释放默认的HttpClient，幂等。由本类创建的实例会被关闭，外部设置的实例只解除引用。
+	 * 释放后不再自动重建，需要继续使用请调用 setDefaultHttpClient(...)
+	 */
 	public static void shutdownDefaultHttpClient() {
-		CloseableHttpClient client = DEFAULT_HTTP_CLIENT_REF.getAndSet(null);
-		if (client != null) {
-			try {
-				client.close();
-			} catch (Exception ex) {
-				log.error("关闭默认HttpClient失败, Error: {}", ex.getMessage(), ex);
-			}
+		CloseableHttpClient client;
+		boolean owned;
+		synchronized (DEFAULT_HTTP_CLIENT_LOCK) {
+			client = DEFAULT_HTTP_CLIENT_REF.getAndSet(null);
+			owned = defaultHttpClientOwned;
+			defaultHttpClientOwned = false;
+			defaultHttpClientClosed = true;
+		}
+		removeDefaultHttpClientShutdownHook();
+		if (client != null && owned) {
+			closeDefaultHttpClient(client);
 		}
 	}
 
-	static {
-		Runtime.getRuntime().addShutdownHook(new Thread(AbstractHttpRequest::shutdownDefaultHttpClient));
+	private static void closeDefaultHttpClient(CloseableHttpClient client) {
+		try {
+			client.close();
+		} catch (Exception ex) {
+			log.error("关闭默认HttpClient失败, Error: {}", ex.getMessage(), ex);
+		}
+	}
+
+	/**
+	 * 只在创建了归本类所有的默认HttpClient后才注册关闭钩子，
+	 * 并在释放时移除，避免ClassLoader无法回收、热部署时钩子累积
+	 */
+	private static void registerDefaultHttpClientShutdownHook() {
+		if (defaultHttpClientShutdownHook != null) {
+			return;
+		}
+		Thread hook = new Thread(AbstractHttpRequest::shutdownDefaultHttpClient, "kuafu-http-client-shutdown");
+		hook.setDaemon(true);
+		try {
+			Runtime.getRuntime().addShutdownHook(hook);
+			defaultHttpClientShutdownHook = hook;
+		} catch (IllegalStateException ex) {
+			log.error("注册默认HttpClient关闭钩子失败, Error: {}", ex.getMessage());
+		}
+	}
+
+	private static void removeDefaultHttpClientShutdownHook() {
+		Thread hook = defaultHttpClientShutdownHook;
+		defaultHttpClientShutdownHook = null;
+		if (hook == null) {
+			return;
+		}
+		try {
+			Runtime.getRuntime().removeShutdownHook(hook);
+		} catch (IllegalStateException ex) {
+			// JVM正在关闭，钩子已执行或正在执行
+			log.error("移除默认HttpClient关闭钩子失败, Error: {}", ex.getMessage());
+		}
 	}
 }
