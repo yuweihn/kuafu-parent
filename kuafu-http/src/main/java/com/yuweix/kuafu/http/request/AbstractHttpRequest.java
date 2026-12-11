@@ -425,7 +425,7 @@ public abstract class AbstractHttpRequest<T extends AbstractHttpRequest<T>> impl
 		if (defaultHttpClientShutdownHook != null) {
 			return;
 		}
-		Thread hook = new Thread(AbstractHttpRequest::shutdownDefaultHttpClient, "kuafu-http-client-shutdown");
+		Thread hook = new Thread(AbstractHttpRequest::shutdownDefaultHttpClient, "default-http-client-shutdown");
 		hook.setDaemon(true);
 		try {
 			Runtime.getRuntime().addShutdownHook(hook);
