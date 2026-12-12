@@ -183,4 +183,19 @@ public abstract class FileUtil extends StreamUtil {
 		}
 		return sb.toString();
 	}
+
+	/**
+	 * 取文件名的后缀(如 .crt); 无合法后缀或不合理长度时返回空串
+	 */
+	public static String extensionOf(String fileName) {
+		int i = fileName.lastIndexOf('.');
+		if (i < 0 || i == fileName.length() - 1) {
+			return "";
+		}
+		String ext = fileName.substring(i);
+		if (ext.length() > 20 || !ext.matches("\\.[\\p{L}\\p{N}]+")) {
+			return "";
+		}
+		return ext;
+	}
 }
