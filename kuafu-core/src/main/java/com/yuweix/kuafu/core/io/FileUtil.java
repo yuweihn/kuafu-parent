@@ -188,6 +188,9 @@ public abstract class FileUtil extends StreamUtil {
 	 * 取文件名的后缀(如 .crt); 无合法后缀或不合理长度时返回空串
 	 */
 	public static String extensionOf(String fileName) {
+		if (fileName == null) {
+			return null;
+		}
 		int i = fileName.lastIndexOf('.');
 		if (i < 0 || i == fileName.length() - 1) {
 			return "";
