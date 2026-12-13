@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 
+import java.util.Collections;
 import java.util.Map;
 
 
@@ -32,26 +33,37 @@ public class ScheduleConf {
 
 	/**
 	 * 容器中存在多个Elector时，取 kuafu.schedule.elector 指定的bean名称对应的那个；
-	 * 未指定时按类型取（唯一或标@Primary才返回，多个且无法判定时返回null）
+	 * 未指定时按类型取（唯一或标@Primary才返回）；
+	 * 无法确定Elector时不抛异常，仅记录告警并返回null（由AbstractTask退化为本地选主兜底）。
 	 */
 	private static Elector resolveElector(ObjectProvider<Elector> electors
 			, Map<String, Elector> electorBeans, String electorName) {
-		if (electorName == null || electorName.trim().isEmpty()) {
-			Elector elector = electors.getIfUnique();
+		Map<String, Elector> beans = electorBeans == null ? Collections.emptyMap() : electorBeans;
+
+		//显式指定了bean名称：按名取，取不到告警（多节点下退化为本地选主可能导致任务重复执行）
+		if (electorName != null && !electorName.trim().isEmpty()) {
+			String name = electorName.trim();
+			Elector elector = beans.get(name);
 			if (elector == null) {
-				log.error("Multiple Elector beans exist and none is @Primary, "
-								+ "set 'kuafu.schedule.elector' to specify one. available: {}"
-						, electorBeans == null ? "[]" : electorBeans.keySet());
+				log.error("Elector bean '{}' not found. available elector beans: {}. "
+						+ "Tasks will fall back to local election.", name, beans.keySet());
 			}
 			return elector;
 		}
 
-		String name = electorName.trim();
-		Elector elector = electorBeans == null ? null : electorBeans.get(name);
+		//未指定：按bean数量精确分支，告警消息区分"无"和"多个"两种情况
+		if (beans.isEmpty()) {
+			log.error("No Elector bean found. Provide an Elector bean (e.g. RedisElector) "
+					+ "or set 'kuafu.schedule.elector'; otherwise tasks fall back to local election. "
+					+ "If scheduling is not needed, set 'kuafu.boot.schedule.enabled=false'.");
+			return null;
+		}
+		Elector elector = electors.getIfUnique();
 		if (elector == null) {
-			//配置的bean名称不存在时必须失败，否则会退化为本地选主导致所有节点重复执行任务
-			throw new IllegalStateException("Elector bean '" + name + "' not found. available elector beans: "
-					+ (electorBeans == null ? "[]" : electorBeans.keySet()));
+			//多个Elector且无@Primary，无法判定，告警并交给本地选主兜底
+			log.error("Multiple Elector beans exist and none is @Primary, "
+					+ "set 'kuafu.schedule.elector' to specify one. available: {}. "
+					+ "Tasks will fall back to local election.", beans.keySet());
 		}
 		return elector;
 	}
