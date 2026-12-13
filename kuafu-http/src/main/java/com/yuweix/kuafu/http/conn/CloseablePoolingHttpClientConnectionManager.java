@@ -27,7 +27,7 @@ public class CloseablePoolingHttpClientConnectionManager extends PoolingHttpClie
 	public void startEvictor(long idleTimeout, long checkInterval) {
 		synchronized (lock) {
 			if (executor != null) {
-				log.error("Evictor has already been started, skipping duplicate initialization.");
+				log.warn("Evictor has already been started, skipping duplicate initialization.");
 				return;
 			}
 			this.executor = Executors.newSingleThreadScheduledExecutor(r -> {
