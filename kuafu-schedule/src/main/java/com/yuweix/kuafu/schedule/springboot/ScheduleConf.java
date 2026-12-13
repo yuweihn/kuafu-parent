@@ -51,9 +51,9 @@ public class ScheduleConf {
 			return elector;
 		}
 
-		//未指定：按bean数量精确分支，告警消息区分"无"和"多个"两种情况
+		//未指定：按bean数量精确分支。这两种属于正常兜底，用warn，避免污染错误日志
 		if (beans.isEmpty()) {
-			log.error("No Elector bean found. Provide an Elector bean (e.g. RedisElector) "
+			log.warn("No Elector bean found. Provide an Elector bean (e.g. RedisElector) "
 					+ "or set 'kuafu.schedule.elector'; otherwise tasks fall back to local election. "
 					+ "If scheduling is not needed, set 'kuafu.boot.schedule.enabled=false'.");
 			return null;
@@ -61,7 +61,7 @@ public class ScheduleConf {
 		Elector elector = electors.getIfUnique();
 		if (elector == null) {
 			//多个Elector且无@Primary，无法判定，告警并交给本地选主兜底
-			log.error("Multiple Elector beans exist and none is @Primary, "
+			log.warn("Multiple Elector beans exist and none is @Primary, "
 					+ "set 'kuafu.schedule.elector' to specify one. available: {}. "
 					+ "Tasks will fall back to local election.", beans.keySet());
 		}
