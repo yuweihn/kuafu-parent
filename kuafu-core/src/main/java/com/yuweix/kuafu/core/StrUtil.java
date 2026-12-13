@@ -89,6 +89,10 @@ public abstract class StrUtil {
 		return result;
 	}
 
+	public static String defaultIfBlank(String value, String defaultValue) {
+		return value == null || "".equals(value) ? defaultValue : value;
+	}
+
 	public static boolean isBlankChar(char c) {
 		return isBlankChar((int) c);
 	}
