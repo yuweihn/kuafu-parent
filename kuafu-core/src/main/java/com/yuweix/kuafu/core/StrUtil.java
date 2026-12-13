@@ -358,4 +358,8 @@ public abstract class StrUtil {
 		// 3. 用单个 "/" 拼接，并保证以 "/" 开头
 		return "/" + String.join("/", parts);
 	}
+	public static String normalizePath(String path, String def) {
+		String normalized = normalizePath(path);
+		return normalized == null || normalized.isEmpty() ? def : normalized;
+	}
 }
