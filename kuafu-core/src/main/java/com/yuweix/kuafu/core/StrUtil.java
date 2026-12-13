@@ -351,7 +351,7 @@ public abstract class StrUtil {
 		List<String> parts = new ArrayList<>();
 		for (String seg : unified.split("/", -1)) {
 			if (!seg.isEmpty()) {
-				parts.add(seg);
+				parts.add(seg.trim());
 			}
 		}
 
