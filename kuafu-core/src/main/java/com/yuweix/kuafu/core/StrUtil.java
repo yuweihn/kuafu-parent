@@ -344,13 +344,13 @@ public abstract class StrUtil {
 		}
 
 		// 1. 统一分隔符：反斜杠全部转成 "/"
-		String unified = path.replace('\\', '/');
+		String unified = path.trim().replace('\\', '/');
 
 		// 2. 按 "/" 拆分，丢弃空段（同时吃掉连续分隔符和首尾分隔符），
 		//    "." 与 ".." 作为普通段保留
 		List<String> parts = new ArrayList<>();
 		for (String seg : unified.split("/", -1)) {
-			if (!seg.isEmpty()) {
+			if (!seg.trim().isEmpty()) {
 				parts.add(seg.trim());
 			}
 		}
