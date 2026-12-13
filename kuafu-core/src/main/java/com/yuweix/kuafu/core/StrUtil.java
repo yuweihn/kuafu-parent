@@ -60,7 +60,7 @@ public abstract class StrUtil {
 		return (null == str) ? null : trim(str, 0);
 	}
 	public static String trim(CharSequence str, int mode) {
-		return trim(str, mode, StrUtil::isBlankChar);
+		return trim(str, mode, StrUtil::isBlank);
 	}
 
 	public static String trim(CharSequence str, int mode, Predicate<Character> predicate) {
@@ -93,14 +93,14 @@ public abstract class StrUtil {
 		return value == null || "".equals(value) ? defaultValue : value;
 	}
 
-	public static boolean isBlankChar(char c) {
-		return isBlankChar((int) c);
+	public static boolean isBlank(char c) {
+		return isBlank((int) c);
 	}
 	/**
 	 * 是否空白符
 	 * 空白符包括空格、制表符、全角空格和不间断空格
 	 */
-	public static boolean isBlankChar(int c) {
+	public static boolean isBlank(int c) {
 		return Character.isWhitespace(c)
 				|| Character.isSpaceChar(c)
 				|| c == '\ufeff'
