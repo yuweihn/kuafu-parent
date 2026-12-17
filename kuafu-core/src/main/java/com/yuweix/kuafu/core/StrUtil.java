@@ -362,4 +362,16 @@ public abstract class StrUtil {
 		String normalized = normalizePath(path);
 		return normalized == null || normalized.isEmpty() ? def : normalized;
 	}
+
+	/**
+	 * 取绝对路径的父目录
+	 */
+	public static String parentDir(String path) {
+		if (path == null) {
+			return "/";
+		}
+		path = path.trim();
+		int idx = path.lastIndexOf('/');
+		return idx <= 0 ? "/" : path.substring(0, idx);
+	}
 }
