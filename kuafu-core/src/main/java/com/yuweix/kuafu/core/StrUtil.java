@@ -33,7 +33,7 @@ public abstract class StrUtil {
 	public static final String EMAIL_REG = "\\w+([-+.]\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*";
 	public static final Pattern EMAIL_PATTERN = Pattern.compile(EMAIL_REG);
 
-	public static final Pattern MOBILE_PATTERN = Pattern.compile("^[1][3-9]\\d{9}$");
+	public static final Pattern MOBILE_PATTERN = Pattern.compile("1[3-9]\\d{9}");
 
 	public static final Pattern PHONE_PATTERN = Pattern.compile("^[\\d]{5,20}$");
 
