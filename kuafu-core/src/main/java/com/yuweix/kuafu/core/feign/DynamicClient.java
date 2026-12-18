@@ -3,6 +3,7 @@ package com.yuweix.kuafu.core.feign;
 
 import com.yuweix.kuafu.core.Constant;
 import com.yuweix.kuafu.core.MdcUtil;
+import com.yuweix.kuafu.core.StrUtil;
 import com.yuweix.kuafu.core.serialize.JsonUtil;
 import feign.Request;
 import feign.Response;
@@ -119,7 +120,7 @@ public class DynamicClient {
         String contextId = request.getContextId();
         DynamicRequest.Method method = request.getMethod();
         String url = request.getUrl();
-        String path = normalizePath(request.getPath());
+        String path = StrUtil.normalizePath(request.getPath(), "/");
         Object params = request.getParams();
         Map<String, String> headers = sanitizeHeaders(request.getHeaders());
         Class<?> responseTypeClass = request.getResponseTypeClass();
@@ -200,17 +201,6 @@ public class DynamicClient {
             return (T) str.getBytes(StandardCharsets.UTF_8);
         }
         return (T) JsonUtil.toObject(str, type);
-    }
-
-
-    /**
-     * feign 拼 URL 时是 target + uri 直接相连，path 少了开头的 "/" 会拼出 http://host:8080user/detail 这种地址
-     */
-    private static String normalizePath(String path) {
-        if (path == null || path.isEmpty()) {
-            return "/";
-        }
-        return path.charAt(0) == '/' ? path : "/" + path;
     }
 
     private static Map<String, String> sanitizeHeaders(Map<String, String> headers) {
