@@ -18,7 +18,7 @@ public abstract class StreamUtil {
 		ByteArrayOutputStream out = null;
 		try {
 			out = new ByteArrayOutputStream();
-			byte[] buffer = new byte[1024];
+			byte[] buffer = new byte[8192];
 			int len;
 			while ((len = in.read(buffer)) != -1) {
 				out.write(buffer, 0, len);
@@ -42,7 +42,7 @@ public abstract class StreamUtil {
 		BufferedInputStream bis = null;
 		try {
 			bis = new BufferedInputStream(in);
-			byte[] buffer = new byte[1024];
+			byte[] buffer = new byte[8192];
 			int i = bis.read(buffer);
 			while (i != -1) {
 				out.write(buffer, 0, i);

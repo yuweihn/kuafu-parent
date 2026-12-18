@@ -330,4 +330,89 @@ public abstract class StrUtil {
 			return false;
 		}
 	}
+
+	/**
+	 * /.     ===>   /
+	 * /..    ===>   /
+	 * /path/.   ===>   /path
+	 * /path/..  ===>   /
+	 */
+	public static String simplifyPath(String path) {
+		if (path == null) {
+			return null;
+		}
+
+		path = path.trim();
+		if (path.isEmpty()) {
+			return "/";
+		}
+
+		String[] parts = path.split("/");
+		java.util.Deque<String> stack = new java.util.ArrayDeque<>();
+
+		for (String part : parts) {
+			part = part.trim();
+			if (part.isEmpty() || ".".equals(part)) {
+				continue;
+			}
+			if ("..".equals(part)) {
+				if (!stack.isEmpty()) {
+					stack.pollLast();
+				}
+			} else {
+				stack.addLast(part);
+			}
+		}
+
+		StringBuilder result = new StringBuilder();
+		for (String dir : stack) {
+			result.append("/").append(dir);
+		}
+
+		return !result.isEmpty() ? result.toString() : "/";
+	}
+
+	/**
+	 * 规范化路径：统一分隔符为 "/"，合并连续分隔符，去掉结尾分隔符，
+	 * 保留 "." 和 ".." 原样，结果以 "/" 开头。
+	 *
+	 * @param path 原始路径
+	 * @return 如 "/root/dir1/dir2"
+	 */
+	public static String normalizePath(String path) {
+		if (path == null) {
+			return null;
+		}
+
+		// 1. 统一分隔符：反斜杠全部转成 "/"
+		String unified = path.trim().replace('\\', '/');
+
+		// 2. 按 "/" 拆分，丢弃空段（同时吃掉连续分隔符和首尾分隔符），
+		//    "." 与 ".." 作为普通段保留
+		List<String> parts = new ArrayList<>();
+		for (String seg : unified.split("/", -1)) {
+			if (!seg.trim().isEmpty()) {
+				parts.add(seg.trim());
+			}
+		}
+
+		// 3. 用单个 "/" 拼接，并保证以 "/" 开头
+		return "/" + String.join("/", parts);
+	}
+	public static String normalizePath(String path, String def) {
+		String normalized = normalizePath(path);
+		return normalized == null || normalized.isEmpty() ? def : normalized;
+	}
+
+	/**
+	 * 取绝对路径的父目录
+	 */
+	public static String parentDir(String path) {
+		if (path == null) {
+			return "/";
+		}
+		path = path.trim();
+		int idx = path.lastIndexOf('/');
+		return idx <= 0 ? "/" : path.substring(0, idx);
+	}
 }
