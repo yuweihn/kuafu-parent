@@ -43,9 +43,11 @@ public abstract class JasyptUtil {
         if (prefix == null) {
             prefix = DEFAULT_PREFIX;
         }
+        prefix = prefix.trim();
         if (suffix == null) {
             suffix = DEFAULT_SUFFIX;
         }
+        suffix = suffix.trim();
         if (encryptedText == null || "".equals(encryptedText)) {
             return encryptedText;
         }
@@ -86,9 +88,11 @@ public abstract class JasyptUtil {
         if (prefix == null) {
             prefix = DEFAULT_PREFIX;
         }
+        prefix = prefix.trim();
         if (suffix == null) {
             suffix = DEFAULT_SUFFIX;
         }
+        suffix = suffix.trim();
         if (plainText == null || "".equals(plainText)) {
             return plainText;
         }
@@ -105,6 +109,10 @@ public abstract class JasyptUtil {
     @SuppressWarnings("unchecked")
     private static IvGenerator toInstance(String clzName) {
         if (clzName == null) {
+            return null;
+        }
+        clzName = clzName.trim();
+        if ("".equals(clzName)) {
             return null;
         }
         try {
