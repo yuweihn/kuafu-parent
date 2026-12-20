@@ -80,6 +80,9 @@ public abstract class JasyptUtil {
     }
     public static String encrypt(String password, String algorithm, IvGenerator ivGenerator
             , String prefix, String suffix, String plainText) {
+        if (ivGenerator == null) {
+            ivGenerator = new NoIvGenerator();
+        }
         if (prefix == null) {
             prefix = DEFAULT_PREFIX;
         }
@@ -101,6 +104,9 @@ public abstract class JasyptUtil {
 
     @SuppressWarnings("unchecked")
     private static IvGenerator toInstance(String clzName) {
+        if (clzName == null) {
+            return null;
+        }
         try {
             Class<?> clz = Class.forName(clzName);
             if (!IvGenerator.class.isAssignableFrom(clz)) {
