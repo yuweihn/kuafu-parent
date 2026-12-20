@@ -63,43 +63,35 @@
 				</el-menu>
 				<!--导航菜单(折叠后)-->
 				<ul class="el-menu collapsed" v-show="collapsed" ref="menuCollapsed">
-					<li v-for="(item, idx) in routeList" class="el-submenu item">
-					    <div v-if="!item.hidden">
+					<li v-for="(item, idx) in routeList" :key="'c' + idx" class="el-submenu item" v-show="!item.hidden">
 						<template v-if="item.ifExt"><!--外链接-->
-							<li class="el-submenu" @click="redirectExtUrl(item.path)">
-								<div class="el-submenu__title el-menu-item" style="padding-left: 20px;height: 56px;line-height: 56px;padding: 0 20px;">
-						            <svg-icon v-if="item.meta && item.meta.icon" :icon-class="item.meta.icon" />
-								</div>
-							</li>
+							<div class="el-submenu__title collapsed-item" @click="redirectExtUrl(item.path)">
+                            <svg-icon v-if="item.meta && item.meta.icon" :icon-class="item.meta.icon" />
+							</div>
 						</template>
 						<template v-else-if="!item.leaf"><!--非叶子节点-->
-							<div class="el-submenu__title" style="padding-left: 20px;height: 56px;line-height: 56px;padding: 0 20px;" @mouseover="showMenu(idx, true)"
-							            @mouseout="showMenu(idx, false)">
-						        <svg-icon v-if="item.meta && item.meta.icon" :icon-class="item.meta.icon" />
+							<div class="el-submenu__title collapsed-item" @mouseover="showMenu(idx, true)" @mouseout="showMenu(idx, false)">
+                            <svg-icon v-if="item.meta && item.meta.icon" :icon-class="item.meta.icon" />
 							</div>
-							<ul class="el-menu submenu" :class="'submenu-hook-' + idx" @mouseover="showMenu(idx, true)"
-							            @mouseout="showMenu(idx, false)">
-								<li v-for="child in item.children" :key="child.path" class="el-menu-item"
-                                            style="padding: 0px 0px 0px 30px;" :class="route.path == child.path ? 'is-active' : ''"
-                                            @click="child.ifExt ? redirectExtUrl(child.path) : route.path != child.path && $router.push(child.path)">
-								    <div v-if="!child.hidden">
-                                        <svg-icon v-if="child.meta && child.meta.icon" :icon-class="child.meta.icon" />
-                                        <span v-if="child.meta && child.meta.title">{{child.meta.title}}</span>
-                                        <span v-else>{{child.name}}</span>
-                                    </div>
-                                </li>
+							<ul class="el-menu submenu" :class="'submenu-hook-' + idx" @mouseover="showMenu(idx, true)" @mouseout="showMenu(idx, false)">
+								<li v-for="child in item.children" :key="child.path" class="collapsed-subitem"
+                                    :class="route.path == child.path ? 'is-active' : ''"
+                                    @click="child.ifExt ? redirectExtUrl(child.path) : route.path != child.path && $router.push(child.path)">
+                                <div v-if="!child.hidden">
+                                    <svg-icon v-if="child.meta && child.meta.icon" :icon-class="child.meta.icon" />
+                                    <span v-if="child.meta && child.meta.title">{{child.meta.title}}</span>
+                                    <span v-else>{{child.name}}</span>
+                                </div>
+								</li>
 							</ul>
 						</template>
 						<template v-else><!--叶子节点-->
-							<li class="el-submenu">
-								<div class="el-submenu__title el-menu-item" style="padding-left: 20px;height: 56px;line-height: 56px;padding: 0 20px;"
-                                            :class="route.path == item.children[0].path ? 'is-active' : ''"
-                                            @click="route.path != item.children[0].path && $router.push(item.children[0].path)">
-                                    <svg-icon v-if="item.children[0].meta && item.children[0].meta.icon" :icon-class="item.children[0].meta.icon" />
-								</div>
-							</li>
+							<div class="el-submenu__title collapsed-item"
+                                    :class="route.path == item.children[0].path ? 'is-active' : ''"
+                                    @click="route.path != item.children[0].path && $router.push(item.children[0].path)">
+                                <svg-icon v-if="item.children[0].meta && item.children[0].meta.icon" :icon-class="item.children[0].meta.icon" />
+							</div>
 						</template>
-						</div>
 					</li>
 				</ul>
 			</aside>
@@ -155,6 +147,7 @@ import dynamicRouteStore from '@/dynamic.routes';
 import dynamicButtonStore from '@/dynamic.buttons';
 import logoImg from '@/assets/img/logo.png';
 import avatarImg from '@/assets/img/avatar.png';
+import cache from '@/assets/js/cache';
 
 const route = useRoute();
 const router = useRouter();
@@ -177,7 +170,9 @@ var isPasswordEquals = (rule, value, callback) => {
 
 const logoSrc = ref(logoImg);
 const avatarSrc = ref(avatarImg);
-const collapsed = ref(false);
+// 折叠状态持久化（刷新后保持）
+const collapsed = ref(cache.local.get('collapsed') === 'true');
+watch(collapsed, (val) => cache.local.set('collapsed', String(val)));
 const sysUserName = ref('');
 const sysUserAvatar = ref('');
 const isAvatarVisible = ref(false);
@@ -373,21 +368,32 @@ resolveUser();
                 width: auto !important;
             }
             .collapsed {
-                width: 60px;
-                .item {
-                    position: relative;
-                }
-                .submenu {
-                    position: absolute;
-                    top: 0px;
-                    left: 60px;
-                    z-index: 99999;
-                    height: auto;
-                    display: none;
-                }
-            }
-        }
-        .menu-collapsed {
+				width: 60px;
+				overflow: visible;
+				.item { position: relative; }
+				.collapsed-item {
+					height: 56px; line-height: 56px; text-align: center; padding: 0 !important; cursor: pointer;
+					:deep(.svg-icon) { width: 20px; height: 20px; vertical-align: middle; }
+					&.is-active { color: $color-primary; background: #ecf5ff; }
+					&:hover { background: #eef1f6; }
+				}
+				.submenu {
+					position: absolute; top: 0px; left: 60px; z-index: 99999; height: auto;
+					display: none; min-width: 160px; padding: 4px 0;
+					border: 1px solid #ebeef5; border-radius: 4px; background: #fff;
+					box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+				}
+				.item:hover > .submenu { display: block; }
+				.collapsed-subitem {
+					height: 40px; line-height: 40px; padding: 0 16px; white-space: nowrap; cursor: pointer;
+					color: #303133;
+					:deep(.svg-icon) { width: 16px; height: 16px; margin-right: 10px; vertical-align: middle; }
+					&:hover { background: #f5f7fa; }
+					&.is-active { color: $color-primary; background: #ecf5ff; }
+				}
+			}
+		}
+		.menu-collapsed {
             flex: 0 0 60px;
             width: 60px;
         }
