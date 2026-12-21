@@ -35,6 +35,7 @@
         <jakarta.jms.api.version>3.1.0</jakarta.jms.api.version>
         <jedis.version>3.9.0</jedis.version>
         <jasypt.version>1.9.3</jasypt.version>
+        <jsch.version>0.2.21</jsch.version>
         <lettuce.version>6.1.10.RELEASE</lettuce.version>
         <maven.compiler.encoding>utf-8</maven.compiler.encoding>
         <maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
@@ -395,6 +396,12 @@
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
                 <version>${jackson.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.github.mwiede</groupId>
+                <artifactId>jsch</artifactId>
+                <version>${jsch.version}</version>
                 <scope>provided</scope>
             </dependency>
         </dependencies>
