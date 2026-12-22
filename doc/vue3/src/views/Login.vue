@@ -24,8 +24,8 @@ const router = useRouter();
 const {proxy} = getCurrentInstance();
 
 const ruleForm2 = ref({
-    account: "yuwei",
-    checkPass: "12345"
+    account: "",
+    checkPass: ""
 });
 const loading = ref(false);
 const checked = ref(false);
