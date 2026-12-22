@@ -7,18 +7,18 @@ Vue.use(VueRouter);
 
 
 export const basicRoutes = [
-	{
+    {
         path: '/login',
         name: '',
         component: () => import('@/views/Login.vue'),
         hidden: true
-	},
-	{
+    },
+    {
         path: '/404',
         name: '',
         component: () => import('@/views/404.vue'),
         hidden: true
-	},
+    },
 //	{
 //		path: '/',
 //		redirect: '/monitor',

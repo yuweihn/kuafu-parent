@@ -12,11 +12,11 @@
 </template>
 
 <script>
-	export default {
-		data() {
-			return {
-				formVisible: false,
-				roleId: null,
+    export default {
+        data() {
+            return {
+                formVisible: false,
+                roleId: null,
                 title: null,
 
                 defaultProps: {
@@ -24,23 +24,23 @@
                     children: "children"
                 },
 
-				loading: false,
-				permList: []
-			}
-		},
-		methods: {
-			show: function(roleId, roleName) {
-				this.roleId = roleId;
-				this.title = roleName == null ? '角色权限' : '角色权限 - ' + roleName;
-				this.loading = false;
-				this.formVisible = true;
-				this.getPermissionListByRoleId();
-			},
-			getPermissionListByRoleId() {
-				var params = {
+                loading: false,
+                permList: []
+            }
+        },
+        methods: {
+            show: function(roleId, roleName) {
+                this.roleId = roleId;
+                this.title = roleName == null ? '角色权限' : '角色权限 - ' + roleName;
+                this.loading = false;
+                this.formVisible = true;
+                this.getPermissionListByRoleId();
+            },
+            getPermissionListByRoleId() {
+                var params = {
                     roleId: this.roleId
-				};
-				this.$axios.get(this.$global.baseUrl + '/sys/role/permission/list', {params: params}).then((res) => {
+                };
+                this.$axios.get(this.$global.baseUrl + '/sys/role/permission/list', {params: params}).then((res) => {
                     var checkedPermIdList = [];
                     if (res.data.code === '0000') {
                         this.permList = res.data.data.permList;
@@ -57,11 +57,11 @@
                             });
                         });
                     });
-				}).catch((err) => {
+                }).catch((err) => {
                     this.$message.error(err.message);
-				});
-			},
-			submit: function() {
+                });
+            },
+            submit: function() {
                 const hkeys = this.$refs.permMenu.getHalfCheckedKeys();
                 const keys = this.$refs.permMenu.getCheckedKeys();
                 hkeys.push(keys);
@@ -81,12 +81,12 @@
                     this.loading = false;
                     this.$message.error(err.message);
                 });
-			}
-		},
-		mounted() {
+            }
+        },
+        mounted() {
 
-		}
-	}
+        }
+    }
 </script>
 
 <style scoped>
@@ -102,4 +102,3 @@
         border-radius: 4px;
     }
 </style>
-

@@ -1,6 +1,6 @@
 <template>
-	<el-dialog title="编辑权限" :visible.sync="formVisible" width="600px" :close-on-click-modal="true" append-to-body v-drag>
-		<el-form :model="editForm" label-width="85px" :rules="formRules" ref="editForm" style="padding-right: 10px;">
+    <el-dialog title="编辑权限" :visible.sync="formVisible" width="600px" :close-on-click-modal="true" append-to-body v-drag>
+        <el-form :model="editForm" label-width="85px" :rules="formRules" ref="editForm" style="padding-right: 10px;">
             <el-row>
                 <el-col :span="24">
                     <el-form-item label="上级权限">
@@ -70,12 +70,12 @@
                     </el-form-item>
                 </el-col>
             </el-row>
-		</el-form>
-		<div slot="footer" class="dialog-footer" style="padding-right: 10px;">
-			<el-button @click.native="formVisible = false">取消</el-button>
-			<el-button type="primary" @click.native="editSubmit" :loading="loading" v-hasPerm="['sys.permission.update']">提交</el-button>
-		</div>
-	</el-dialog>
+        </el-form>
+        <div slot="footer" class="dialog-footer" style="padding-right: 10px;">
+            <el-button @click.native="formVisible = false">取消</el-button>
+            <el-button type="primary" @click.native="editSubmit" :loading="loading" v-hasPerm="['sys.permission.update']">提交</el-button>
+        </div>
+    </el-dialog>
 </template>
 
 <script>
@@ -94,13 +94,13 @@ export default {
             formVisible: false,//编辑界面是否显示
             loading: false,
             formRules: {
-				permType: [
-					{required: true, message: '请选择权限类型', trigger: 'blur'}
-				],
-				permNo: [
-					{required: true, message: '请输入权限编码', trigger: 'blur'}
-				],
-				orderNum: [
+                permType: [
+                    {required: true, message: '请选择权限类型', trigger: 'blur'}
+                ],
+                permNo: [
+                    {required: true, message: '请输入权限编码', trigger: 'blur'}
+                ],
+                orderNum: [
                     {required: true, message: "顺序不能为空", trigger: "blur"}
                 ]
             },
@@ -250,4 +250,3 @@ export default {
 <style scoped>
 
 </style>
-

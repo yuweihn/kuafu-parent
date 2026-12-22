@@ -1,23 +1,23 @@
 <template>
-	<!--文件上传界面-->
-	<el-dialog :title="title" :visible.sync="formVisible" :close-on-click-modal="modal" :width="width" append-to-body v-drag>
-		<div v-loading="loading">
-		<el-form :model="frm" label-width="80px" :rules="formRules" ref="frm">
-			<el-form-item :label="fileLabel" prop="done">
-				<el-upload :action="actionUrl" :list-type="fileType" :http-request="uploadFile"
-						:on-change="handleUploadChange" :on-remove="handleUploadRemove" :before-upload="preUpload"
-						:file-list="fileList" :accept="accept">
-					<el-button type="primary">点击上传</el-button>
-					<div slot="tip" class="el-upload-tip2">{{fileTips}}</div>
-				</el-upload>
-			</el-form-item>
-		</el-form>
-		<div slot="footer" class="dialog-footer">
-			<el-button @click.native="formVisible = false">取消</el-button>
-			<el-button type="primary" @click.native="completeUpload">完成</el-button>
-		</div>
-		</div>
-	</el-dialog>
+    <!--文件上传界面-->
+    <el-dialog :title="title" :visible.sync="formVisible" :close-on-click-modal="modal" :width="width" append-to-body v-drag>
+        <div v-loading="loading">
+        <el-form :model="frm" label-width="80px" :rules="formRules" ref="frm">
+            <el-form-item :label="fileLabel" prop="done">
+                <el-upload :action="actionUrl" :list-type="fileType" :http-request="uploadFile"
+                        :on-change="handleUploadChange" :on-remove="handleUploadRemove" :before-upload="preUpload"
+                        :file-list="fileList" :accept="accept">
+                    <el-button type="primary">点击上传</el-button>
+                    <div slot="tip" class="el-upload-tip2">{{fileTips}}</div>
+                </el-upload>
+            </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click.native="formVisible = false">取消</el-button>
+            <el-button type="primary" @click.native="completeUpload">完成</el-button>
+        </div>
+        </div>
+    </el-dialog>
 </template>
 
 <script>
@@ -98,7 +98,7 @@ export default {
                 done: null
             };
             if (extParams) {
-              this.extParams = extParams;
+                this.extParams = extParams;
             }
             this.fileList = [];
             this.resp = null;
@@ -205,12 +205,11 @@ export default {
 
 
 <!--
-  父组件可以自定义change和complete这两个事件。
-  1、change用于解析文件上传的后台响应数据，返回任意值；
-  2、complete用于处理组件结束之后的善后操作，参数为change返回值。
+    父组件可以自定义change和complete这两个事件。
+    1、change用于解析文件上传的后台响应数据，返回任意值；
+    2、complete用于处理组件结束之后的善后操作，参数为change返回值。
 
-  eg.      <file-upload ref="fileUpload" :title="'上传文件'" :fileLabel="'文件'" :fileTips="'请选择文件，文件不要超过2MB'"
-                       :accept="''" :maxSize="2097152" :fileErr="'请选择文件'" :fileType="'text'"
-                       :actionUrl="this.$global.baseUrl + '/file/upload'" v-on:before="onBeforeImport" v-on:change="onUploadChanged" v-on:complete="onUploadCompleted" />
+    eg.      <file-upload ref="fileUpload" :title="'上传文件'" :fileLabel="'文件'" :fileTips="'请选择文件，文件不要超过2MB'"
+                        :accept="''" :maxSize="2097152" :fileErr="'请选择文件'" :fileType="'text'"
+                        :actionUrl="this.$global.baseUrl + '/file/upload'" v-on:before="onBeforeImport" v-on:change="onUploadChanged" v-on:complete="onUploadCompleted" />
 -->
-

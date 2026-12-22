@@ -1,31 +1,31 @@
 <template>
-	<!--自定义“另存为”：系统 File System Access API 不可用时的兼容方案，外观与功能对齐系统保存对话框-->
-	<el-dialog :visible.sync="visible" title="另存为" width="500px" :close-on-click-modal="true"
-	           append-to-body v-drag class="save-as-dialog" @opened="onOpened" @close="onClose">
-		<div class="save-as-body">
-			<div class="save-as-row">
-				<span class="save-as-label">保存到：</span>
-				<span class="save-as-dir" :class="{placeholder: !dirName}">{{ dirName || '未选择保存目录' }}</span>
-				<el-button class="save-as-choose" type="text" @click.native="chooseRoot">浏览...</el-button>
-			</div>
-			<div class="save-as-row">
-				<span class="save-as-label">文件名：</span>
-				<el-input ref="nameInput" v-model="fileName" @keyup.enter.native="confirm" />
-			</div>
-			<div class="save-as-row">
-				<span class="save-as-label">保存类型：</span>
-				<el-select :value="ext" disabled style="width: 100%;">
-					<el-option :label="typeLabel()" :value="ext" />
-				</el-select>
-			</div>
-		</div>
-		<div slot="footer">
-			<el-button @click.native="close">取消</el-button>
-			<el-button type="primary" @click.native="confirm">保存</el-button>
-		</div>
-		<!-- HTTP / Safari 等不支持 File System Access API 时的目录选择入口（只读，仅记录目录名） -->
-		<input ref="dirInput" type="file" webkitdirectory class="save-dir-input" @change="onDirInputChange" />
-	</el-dialog>
+    <!--自定义“另存为”：系统 File System Access API 不可用时的兼容方案，外观与功能对齐系统保存对话框-->
+    <el-dialog :visible.sync="visible" title="另存为" width="500px" :close-on-click-modal="true"
+                append-to-body v-drag class="save-as-dialog" @opened="onOpened" @close="onClose">
+        <div class="save-as-body">
+            <div class="save-as-row">
+                <span class="save-as-label">保存到：</span>
+                <span class="save-as-dir" :class="{placeholder: !dirName}">{{ dirName || '未选择保存目录' }}</span>
+                <el-button class="save-as-choose" type="text" @click.native="chooseRoot">浏览...</el-button>
+            </div>
+            <div class="save-as-row">
+                <span class="save-as-label">文件名：</span>
+                <el-input ref="nameInput" v-model="fileName" @keyup.enter.native="confirm" />
+            </div>
+            <div class="save-as-row">
+                <span class="save-as-label">保存类型：</span>
+                <el-select :value="ext" disabled style="width: 100%;">
+                    <el-option :label="typeLabel()" :value="ext" />
+                </el-select>
+            </div>
+        </div>
+        <div slot="footer">
+            <el-button @click.native="close">取消</el-button>
+            <el-button type="primary" @click.native="confirm">保存</el-button>
+        </div>
+        <!-- HTTP / Safari 等不支持 File System Access API 时的目录选择入口（只读，仅记录目录名） -->
+        <input ref="dirInput" type="file" webkitdirectory class="save-dir-input" @change="onDirInputChange" />
+    </el-dialog>
 </template>
 
 <script>
@@ -210,45 +210,45 @@ export default {
 <style scoped>
 /* 自定义“另存为”弹框：对齐系统保存对话框的紧凑表单布局 */
 .save-as-body {
-	padding: 4px 8px 8px 0;
+    padding: 4px 8px 8px 0;
 }
 .save-as-row {
-	display: flex;
-	align-items: center;
-	margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
 }
 .save-as-row:last-child {
-	margin-bottom: 0;
+    margin-bottom: 0;
 }
 .save-as-label {
-	flex: 0 0 92px;
-	text-align: right;
-	padding-right: 12px;
-	font-size: 14px;
-	color: #606266;
-	white-space: nowrap;
+    flex: 0 0 92px;
+    text-align: right;
+    padding-right: 12px;
+    font-size: 14px;
+    color: #606266;
+    white-space: nowrap;
 }
 /* 保存目录名：只可选择，不可输入 */
 .save-as-dir {
-	flex: 1;
-	min-width: 0;
-	font-size: 13px;
-	color: #606266;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: #606266;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .save-as-dir.placeholder {
-	color: #c0c4cc;
+    color: #c0c4cc;
 }
 .save-as-choose {
-	flex: 0 0 auto;
-	margin-left: 12px;
-	font-size: 13px;
-	padding: 0;
-	height: auto;
+    flex: 0 0 auto;
+    margin-left: 12px;
+    font-size: 13px;
+    padding: 0;
+    height: auto;
 }
 .save-dir-input {
-	display: none;
+    display: none;
 }
 </style>

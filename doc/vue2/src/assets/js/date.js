@@ -2,12 +2,12 @@
 
 export default {
     /**
-     * 功能：实现JS的addDate功能。
-     * 参数：date,时间对象；
-     * 参数：number,数值表达式，表示要添加的时间间隔的个数；
-     * 参数：type,字符串表达式，表示要添加的时间间隔的类型；
-     * 返回：新的时间对象。
-     */
+        * 功能：实现JS的addDate功能。
+        * 参数：date,时间对象；
+        * 参数：number,数值表达式，表示要添加的时间间隔的个数；
+        * 参数：type,字符串表达式，表示要添加的时间间隔的类型；
+        * 返回：新的时间对象。
+        */
     addDate(date, number, type) {
         if (date == null) {
             return null;

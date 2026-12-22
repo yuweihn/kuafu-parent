@@ -1,18 +1,18 @@
 <template>
-	<!--文件上传界面-->
-	<el-dialog :title="title" :visible.sync="formVisible" :close-on-click-modal="modal" :width="width" append-to-body v-drag>
-		<div v-loading="loading">
-		<el-form :model="frm" label-width="80px" ref="frmRef">
-			<el-form-item :label="fileLabel">
-				<el-upload :action="actionUrl" :list-type="fileType" :http-request="uploadFile" :file-list="fileList"
+    <!--文件上传界面-->
+    <el-dialog :title="title" :visible.sync="formVisible" :close-on-click-modal="modal" :width="width" append-to-body v-drag>
+        <div v-loading="loading">
+        <el-form :model="frm" label-width="80px" ref="frmRef">
+            <el-form-item :label="fileLabel">
+                <el-upload :action="actionUrl" :list-type="fileType" :http-request="uploadFile" :file-list="fileList"
                             :before-upload="preUpload" :accept="accept">
-					<el-button type="primary">点击上传</el-button>
-					<div slot="tip" class="el-upload-tip2">{{fileTips}}</div>
-				</el-upload>
-			</el-form-item>
-		</el-form>
-		</div>
-	</el-dialog>
+                    <el-button type="primary">点击上传</el-button>
+                    <div slot="tip" class="el-upload-tip2">{{fileTips}}</div>
+                </el-upload>
+            </el-form-item>
+        </el-form>
+        </div>
+    </el-dialog>
 </template>
 
 <script>
@@ -74,7 +74,7 @@ export default {
             this.loading = false;
             this.frm = {};
             if (extParams) {
-              this.extParams = extParams;
+                this.extParams = extParams;
             }
             this.fileList = [];
             this.resetForm("frmRef");
@@ -156,9 +156,8 @@ export default {
 
 
 <!--
- 父组件可以自定义change事件，用于解析文件上传的后台响应数据。
- eg.      <file-upload ref="fileUpload" :title="'上传文件'" :fileLabel="'文件'" :fileTips="'请选择文件，文件不要超过2MB'"
-                      :accept="''" :maxSize="2097152" :fileType="'text'"
-                      :actionUrl="this.$global.baseUrl + '/file/upload'" v-on:before="onBeforeImport" v-on:change="onUploadChanged" />
+    父组件可以自定义change事件，用于解析文件上传的后台响应数据。
+    eg.      <file-upload ref="fileUpload" :title="'上传文件'" :fileLabel="'文件'" :fileTips="'请选择文件，文件不要超过2MB'"
+                        :accept="''" :maxSize="2097152" :fileType="'text'"
+                        :actionUrl="this.$global.baseUrl + '/file/upload'" v-on:before="onBeforeImport" v-on:change="onUploadChanged" />
 -->
-

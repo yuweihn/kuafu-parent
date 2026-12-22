@@ -1,6 +1,6 @@
 <template>
 <el-dialog title="设置Nginx执行文件" :visible.sync="formVisible" width="500px" :close-on-click-modal="true"
-		 append-to-body v-drag>
+            append-to-body v-drag>
     <el-form :model="form" label-width="120px" :rules="formRules" ref="form">
         <el-form-item label="Nginx执行文件" prop="nginxExe">
             <el-input v-model="form.nginxExe" clearable autocomplete="off" style="width: 100%;" />
@@ -14,33 +14,33 @@
 </template>
 
 <script>
-	export default {
-		data() {
-			return {
-				formVisible: false,
-				loading: false,
+    export default {
+        data() {
+            return {
+                formVisible: false,
+                loading: false,
 
-				formRules: {
-					nginxExe: [
-						{required: true, message: '请输入Nginx执行文件', trigger: 'blur'}
-					]
-				},
-				form: {
-					nginxExe: null
-				}
-			}
-		},
-		methods: {
-			show: function(nginxExe) {
-				this.resetForm("form");
-				this.formVisible = true;
-				this.loading = false;
-				this.form.nginxExe = nginxExe;
-			},
+                formRules: {
+                    nginxExe: [
+                        {required: true, message: '请输入Nginx执行文件', trigger: 'blur'}
+                    ]
+                },
+                form: {
+                    nginxExe: null
+                }
+            }
+        },
+        methods: {
+            show: function(nginxExe) {
+                this.resetForm("form");
+                this.formVisible = true;
+                this.loading = false;
+                this.form.nginxExe = nginxExe;
+            },
 
             editSubmit: function() {
-				this.$refs.form.validate((valid) => {
-					if (valid) {
+                this.$refs.form.validate((valid) => {
+                    if (valid) {
                         var params = "_fk=u&value=" + this.form.nginxExe;
                         this.loading = true;
 
@@ -56,17 +56,16 @@
                             this.loading = false;
                             this.$message.error(err.message);
                         });
-					}
-				});
+                    }
+                });
             }
-		},
-		mounted() {
+        },
+        mounted() {
 
-		}
-	}
+        }
+    }
 </script>
 
 <style scoped>
 
 </style>
-

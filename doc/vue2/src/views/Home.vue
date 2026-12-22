@@ -116,9 +116,9 @@ export default {
     }
 
     .home-link-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 }
 </style>
