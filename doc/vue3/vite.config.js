@@ -21,6 +21,7 @@ export default defineConfig(({ mode, command }) => {
             extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue']
         },
         build: {
+            //outDir: '../src/main/resources/static'
             // 输出目录，默认是 dist
             outDir: 'dist'
         },
