@@ -21,12 +21,15 @@ const dynamicRouteStore = defineStore(
             generateMenus() {
                 return new Promise((resolve, reject) => {
                     request.get('/sys/admin/permission/menu/list').then(res => {
-                        modal.msgSuccess(res.data.msg);
-                        var menus = filterAsyncRouters(res.data.data);
+                        const list = res.data.data;
+                        if (!Array.isArray(list) || !list.length) {
+                            throw new Error('后端未返回菜单');
+                        }
+                        const menus = filterAsyncRouters(JSON.parse(JSON.stringify(list)));
                         this.addRoutes = postRouters(menus);
                         this.routes = basicRoutes.concat(menus);
                         this.isDynamicMenuLoaded = true;
-                        resolve(res);
+                        resolve(menus);
                     }).catch(error => {
                         this.addRoutes = [];
                         this.routes = basicRoutes;
@@ -51,7 +54,12 @@ function postRouters(routers) {
 }
 function filterAsyncRouters(routers) {
     return routers.filter(router => {
-        if (router.path == null || router.path == '' || router.path == '/') {
+        // 后端菜单自带 meta；若返回扁平 title/icon，这里统一转成 meta 结构
+        if (!router.meta && (router.title || router.icon)) {
+            router.meta = { title: router.title, icon: router.icon };
+        }
+        // 根路径 '/' 是工作台的保留路径，不能被自动生成覆盖；仅空路径才补默认 path
+        if (router.path == null || router.path === '') {
             router.path = "/" + router.name + router.id;
         }
         if (router.ifExt) {
