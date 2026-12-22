@@ -1,6 +1,6 @@
 <template>
-	<el-dialog title="新增权限" v-model="formVisible" width="600px" :close-on-click-modal="true" append-to-body draggable>
-		<el-form :model="addForm" label-width="85px" :rules="formRules" ref="addFormRef">
+    <el-dialog title="新增权限" v-model="formVisible" width="600px" :close-on-click-modal="true" append-to-body draggable>
+        <el-form :model="addForm" label-width="85px" :rules="formRules" ref="addFormRef">
             <el-row>
                 <el-col :span="24">
                     <el-form-item label="上级权限">
@@ -76,12 +76,12 @@
                     </el-form-item>
                 </el-col>
             </el-row>
-		</el-form>
-		<div slot="footer" class="dialog-footer">
-			<el-button @click.native="formVisible = false">取消</el-button>
-			<el-button type="primary" @click.native="addSubmit" :loading="loading" v-if="hasPerm(['sys.permission.create'])">提交</el-button>
-		</div>
-	</el-dialog>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click.native="formVisible = false">取消</el-button>
+            <el-button type="primary" @click.native="addSubmit" :loading="loading" v-if="hasPerm(['sys.permission.create'])">提交</el-button>
+        </div>
+    </el-dialog>
 </template>
 
 <script setup>
@@ -209,4 +209,3 @@ defineExpose({
 <style scoped>
 
 </style>
-

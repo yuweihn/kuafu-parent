@@ -1,20 +1,20 @@
 <template>
-	<!--文件上传界面-->
-	<el-dialog :title="title" v-model="formVisible" :close-on-click-modal="modal" :width="width" append-to-body draggable>
-		<div v-loading="loading">
-		<el-form :model="frm" label-width="80px" ref="frmRef">
-			<el-form-item :label="fileLabel">
-				<el-upload :action="actionUrl" :list-type="fileType" :http-request="uploadFile" :file-list="fileList"
-				            :before-upload="preUpload" :accept="accept">
-					<el-button type="primary">点击上传</el-button>
+    <!--文件上传界面-->
+    <el-dialog :title="title" v-model="formVisible" :close-on-click-modal="modal" :width="width" append-to-body draggable>
+        <div v-loading="loading">
+        <el-form :model="frm" label-width="80px" ref="frmRef">
+            <el-form-item :label="fileLabel">
+                <el-upload :action="actionUrl" :list-type="fileType" :http-request="uploadFile" :file-list="fileList"
+                            :before-upload="preUpload" :accept="accept">
+                    <el-button type="primary">点击上传</el-button>
                     <template #tip>
                         <div class="el-upload-tip2">{{fileTips}}</div>
                     </template>
-				</el-upload>
-			</el-form-item>
-		</el-form>
-		</div>
-	</el-dialog>
+                </el-upload>
+            </el-form-item>
+        </el-form>
+        </div>
+    </el-dialog>
 </template>
 
 <script setup>
@@ -147,6 +147,6 @@ defineExpose({
 <!--
 父组件可以自定义change事件，用于解析文件上传的后台响应数据。
 eg.      <file-upload ref="fileUpload" :title="'上传文件'" :fileLabel="'文件'" :fileTips="'请选择文件，文件不要超过2MB'"
-                     :accept="''" :maxSize="2097152" :fileType="'text'"
-                     :actionUrl="'/file/upload'" v-on:before="onBeforeImport" v-on:change="onUploadChanged" />
+                        :accept="''" :maxSize="2097152" :fileType="'text'"
+                        :actionUrl="'/file/upload'" v-on:before="onBeforeImport" v-on:change="onUploadChanged" />
 -->

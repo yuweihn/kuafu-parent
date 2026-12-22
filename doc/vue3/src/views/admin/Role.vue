@@ -1,62 +1,62 @@
 <template>
-	<section>
-		<!--工具条-->
-		<el-col :span="24" class="toolbar" style="padding-bottom: 0px;">
-			<el-form :inline="true">
-				<el-form-item label="关键字：">
-					<el-input v-model="filters.keywords" clearable placeholder="" style="width: 255px;" />
-				</el-form-item>
-				<el-form-item>
-					<el-button type="primary" v-on:click="getRoleList(1)" :icon="Search" v-if="hasPerm(['sys.role.list'])"> 查询</el-button>
-				</el-form-item>
-				<el-form-item>
-					<el-button type="primary" @click="$refs.createRole.show()" :icon="EditPen" v-if="hasPerm(['sys.role.create'])"> 新增</el-button>
-				</el-form-item>
-			</el-form>
-		</el-col>
+    <section>
+        <!--工具条-->
+        <el-col :span="24" class="toolbar" style="padding-bottom: 0px;">
+            <el-form :inline="true">
+                <el-form-item label="关键字：">
+                    <el-input v-model="filters.keywords" clearable placeholder="" style="width: 255px;" />
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" v-on:click="getRoleList(1)" :icon="Search" v-if="hasPerm(['sys.role.list'])"> 查询</el-button>
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" @click="$refs.createRole.show()" :icon="EditPen" v-if="hasPerm(['sys.role.create'])"> 新增</el-button>
+                </el-form-item>
+            </el-form>
+        </el-col>
 
-		<!--列表-->
-		<el-table :data="roleList" highlight-current-row v-loading="listLoading" @selection-change="onSelsChanged" style="width: 100%;">
-			<el-table-column type="expand" width="25">
-			    <template #default="{row, $index}">
-					<el-form label-position="left" inline class="table-expand">
-						<el-form-item label="ID：">
-							<span>{{row.id}}</span>
-						</el-form-item>
-						<el-form-item label="角色编码：">
-							<span>{{row.roleNo}}</span>
-						</el-form-item>
-						<el-form-item label="角色名称：">
-							<span>{{row.roleName}}</span>
-						</el-form-item>
-						<el-form-item label="创建人：">
-							<span>{{row.creator}}</span>
-						</el-form-item>
-						<el-form-item label="创建时间：">
-							<span>{{row.createTime}}</span>
-						</el-form-item>
-						<el-form-item label="修改人：">
-							<span>{{row.modifier}}</span>
-						</el-form-item>
-						<el-form-item label="修改时间：">
-							<span>{{row.modifyTime}}</span>
-						</el-form-item>
-					</el-form>
-				</template>
-			</el-table-column>
-			<el-table-column type="selection" width="30" />
-			<el-table-column prop="id" label="ID" width="80" sortable />
-			<el-table-column prop="roleNo" label="角色编码" width="150" :show-overflow-tooltip="true" />
-			<el-table-column prop="roleName" label="角色名称" width="150" :show-overflow-tooltip="true" />
-			<!--
-			<el-table-column prop="updater" label="更新人" width="90" :formatter="formatUpdater" :show-overflow-tooltip="true" />
-			<el-table-column prop="updateTime" label="更新时间" width="155" :formatter="formatUpdateTime" :show-overflow-tooltip="true" />
-			-->
-			<el-table-column label="操作" width="180">
+        <!--列表-->
+        <el-table :data="roleList" highlight-current-row v-loading="listLoading" @selection-change="onSelsChanged" style="width: 100%;">
+            <el-table-column type="expand" width="25">
                 <template #default="{row, $index}">
-					<el-tooltip content="编辑" placement="top">
-						<el-button text circle :icon="EditPen" @click="$refs.editRole.show($index, row)" v-if="hasPerm(['sys.role.update'])" />
-					</el-tooltip>
+                    <el-form label-position="left" inline class="table-expand">
+                        <el-form-item label="ID：">
+                            <span>{{row.id}}</span>
+                        </el-form-item>
+                        <el-form-item label="角色编码：">
+                            <span>{{row.roleNo}}</span>
+                        </el-form-item>
+                        <el-form-item label="角色名称：">
+                            <span>{{row.roleName}}</span>
+                        </el-form-item>
+                        <el-form-item label="创建人：">
+                            <span>{{row.creator}}</span>
+                        </el-form-item>
+                        <el-form-item label="创建时间：">
+                            <span>{{row.createTime}}</span>
+                        </el-form-item>
+                        <el-form-item label="修改人：">
+                            <span>{{row.modifier}}</span>
+                        </el-form-item>
+                        <el-form-item label="修改时间：">
+                            <span>{{row.modifyTime}}</span>
+                        </el-form-item>
+                    </el-form>
+                </template>
+            </el-table-column>
+            <el-table-column type="selection" width="30" />
+            <el-table-column prop="id" label="ID" width="80" sortable />
+            <el-table-column prop="roleNo" label="角色编码" width="150" :show-overflow-tooltip="true" />
+            <el-table-column prop="roleName" label="角色名称" width="150" :show-overflow-tooltip="true" />
+            <!--
+            <el-table-column prop="updater" label="更新人" width="90" :formatter="formatUpdater" :show-overflow-tooltip="true" />
+            <el-table-column prop="updateTime" label="更新时间" width="155" :formatter="formatUpdateTime" :show-overflow-tooltip="true" />
+            -->
+            <el-table-column label="操作" width="180">
+                <template #default="{row, $index}">
+                    <el-tooltip content="编辑" placement="top">
+                        <el-button text circle :icon="EditPen" @click="$refs.editRole.show($index, row)" v-if="hasPerm(['sys.role.update'])" />
+                    </el-tooltip>
                     <el-tooltip content="更多" placement="top">
                         <el-dropdown trigger="click" v-if="hasPerm(['sys.role.permission.list', 'sys.role.delete'])">
                             <el-button text circle :icon="MoreFilled" />
@@ -74,27 +74,27 @@
                             </template>
                         </el-dropdown>
                     </el-tooltip>
-				</template>
-			</el-table-column>
-			<el-table-column label="" />
-		</el-table>
+                </template>
+            </el-table-column>
+            <el-table-column label="" />
+        </el-table>
 
-		<!--工具条-->
-		<el-col :span="24" class="toolbar2">
-			<el-button type="danger" @click="batchRemove" :disabled="sels.length === 0" :icon="Delete" v-if="hasPerm(['sys.role.delete'])"> 批量删除</el-button>
-			<el-pagination layout="total, sizes, prev, pager, next, jumper" background
-						@size-change="handleSizeChange" @current-change="handleCurrentChange" :pager-count="5"
-						:page-sizes="[10,20,50,100]" :current-page="pageNo" :page-size="pageSize" :total="total" style="float: right;" />
-		</el-col>
+        <!--工具条-->
+        <el-col :span="24" class="toolbar2">
+            <el-button type="danger" @click="batchRemove" :disabled="sels.length === 0" :icon="Delete" v-if="hasPerm(['sys.role.delete'])"> 批量删除</el-button>
+            <el-pagination layout="total, sizes, prev, pager, next, jumper" background
+                        @size-change="handleSizeChange" @current-change="handleCurrentChange" :pager-count="5"
+                        :page-sizes="[10,20,50,100]" :current-page="pageNo" :page-size="pageSize" :total="total" style="float: right;" />
+        </el-col>
 
-		<!--新增界面-->
-		<create-role ref="createRole" v-on:success="getRoleList"/>
+        <!--新增界面-->
+        <create-role ref="createRole" v-on:success="getRoleList"/>
 
-		<!--编辑界面-->
-		<edit-role ref="editRole" v-on:success="getRoleList"/>
+        <!--编辑界面-->
+        <edit-role ref="editRole" v-on:success="getRoleList"/>
 
-		<role-permission ref="rolePermission"/>
-	</section>
+        <role-permission ref="rolePermission"/>
+    </section>
 </template>
 
 <script setup>
@@ -181,4 +181,3 @@ onMounted(() => {
 <style scoped>
 
 </style>
-

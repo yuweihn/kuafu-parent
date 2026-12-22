@@ -1,8 +1,8 @@
 <template>
-	<p class="page-container">
-		<span>404 page not found</span>
-		<a href="./">返回首页</a>
-	</p>
+    <p class="page-container">
+        <span>404 page not found</span>
+        <a href="./">返回首页</a>
+    </p>
 </template>
 
 <style lang="scss" scoped>

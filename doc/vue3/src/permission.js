@@ -18,17 +18,17 @@ router.beforeEach((to, from, next) => {
     document.title = (defaultTitle && to.meta.title) ? (defaultTitle + " - " + to.meta.title)
                             : (defaultTitle || to.meta.title || "");
 
-	const user = session.getUser();
+    const user = session.getUser();
     const drs = dynamicRouteStore();
     const dbs = dynamicButtonStore();
-	if (!user) {
+    if (!user) {
         if (to.path === '/login') {
             next();
         } else {
             request.post("/admin/logout", null, {rejectRepeat: false}).then((res) => {}).catch((err) => {});
             next({path: '/login'});
         }
-	} else {
+    } else {
         if (!drs.isDynamicMenuLoaded) {
             drs.generateMenus().then(res => {
                 drs.addRoutes.forEach(rt => {

@@ -1,29 +1,29 @@
 <template>
-	<div>
-		<div class="echarts" :id="id" v-loading="chartData.loading" :style="{'height': chartHeight}"></div>
-		<el-row :gutter="20">
-			<el-col :span="16">&nbsp;</el-col>
-			<el-col :span="8" >
-				<div class="chart-title">{{maxLabel}}</div>
-			</el-col>
-		</el-row>
-		<el-row :gutter="20" class="details-content">
-			<el-col :span="16">
-				<div class="line-grid-content">
-					<div class="item" v-for="(yaxisItem) in yaxisList">
-						<span class="item-head" :style="{'background': yaxisItem.color}"></span><span>{{yaxisItem.alias}}</span>
-					</div>
-				</div>
-			</el-col>
-			<el-col :span="8">
-				<div class="line-grid-content">
-					<div class="item" v-for="(yaxisItem) in yaxisList">
-						<span v-if="yaxisItem.max != null">{{yaxisItem.max}} {{yunit}}</span>
-					</div>
-				</div>
-			</el-col>
-		</el-row>
-	</div>
+    <div>
+        <div class="echarts" :id="id" v-loading="chartData.loading" :style="{'height': chartHeight}"></div>
+        <el-row :gutter="20">
+            <el-col :span="16">&nbsp;</el-col>
+            <el-col :span="8" >
+                <div class="chart-title">{{maxLabel}}</div>
+            </el-col>
+        </el-row>
+        <el-row :gutter="20" class="details-content">
+            <el-col :span="16">
+                <div class="line-grid-content">
+                    <div class="item" v-for="(yaxisItem) in yaxisList">
+                        <span class="item-head" :style="{'background': yaxisItem.color}"></span><span>{{yaxisItem.alias}}</span>
+                    </div>
+                </div>
+            </el-col>
+            <el-col :span="8">
+                <div class="line-grid-content">
+                    <div class="item" v-for="(yaxisItem) in yaxisList">
+                        <span v-if="yaxisItem.max != null">{{yaxisItem.max}} {{yunit}}</span>
+                    </div>
+                </div>
+            </el-col>
+        </el-row>
+    </div>
 </template>
 
 <script setup>
@@ -160,40 +160,40 @@ onMounted(() => {
 
 <style scoped>
 .echarts {
-	width: 100%;
+    width: 100%;
 }
 
 .line-grid-content {
-	border-radius: 5px;
-	min-height: 20px;
-	color: #ffffff;
-	display: flex;
-	justify-content: center;
-	align-items: flex-start;
-	flex-direction: column;
-	padding: 5px 0 5px 15px;
-	box-sizing: border-box;
-	background: #172b4d;
+    border-radius: 5px;
+    min-height: 20px;
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 5px 0 5px 15px;
+    box-sizing: border-box;
+    background: #172b4d;
 }
 
 .details-content {
-	padding-bottom: 10px;
+    padding-bottom: 10px;
 }
 .item-head {
-	height: 10px;
-	width: 40px;
-	display: inline-block;
-	margin-right: 4px;
+    height: 10px;
+    width: 40px;
+    display: inline-block;
+    margin-right: 4px;
 }
 .item {
-	height: 20px;
-	display: flex;
-	justify-content: flex-start;
-	align-items: center;
+    height: 20px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
 }
 .chart-title {
-	color: #172b4d;
-	padding-left: 15px;
-	font-size: 16px;
+    color: #172b4d;
+    padding-left: 15px;
+    font-size: 16px;
 }
 </style>

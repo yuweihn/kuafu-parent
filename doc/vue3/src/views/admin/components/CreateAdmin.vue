@@ -1,26 +1,26 @@
 <template>
-	<el-dialog title="新增管理员" v-model="formVisible" width="450px" :close-on-click-modal="true" append-to-body draggable>
-		<el-form :model="addForm" label-width="90px" :rules="formRules" ref="addFormRef">
-			<el-form-item label="用户名" prop="accountNo">
-				<el-input v-model="addForm.accountNo" clearable autocomplete="off" style="width: 100%"/>
-			</el-form-item>
-			<el-form-item label="密码" prop="password">
-				<el-input v-model="addForm.password" clearable autocomplete="new-password" show-password style="width: 100%"/>
-			</el-form-item>
-			<el-form-item label="真实姓名" prop="realName">
-				<el-input v-model="addForm.realName" clearable autocomplete="off" style="width: 100%" />
-			</el-form-item>
-			<el-form-item label="性别" prop="gender">
-				<el-select v-model="addForm.gender" placeholder="请选择" clearable filterable style="width: 150px">
-					<el-option v-for="item in genderOptions" :key="item.val" :label="item.label" :value="item.val" />
-				</el-select>
-			</el-form-item>
-		</el-form>
-		<div slot="footer" class="dialog-footer">
-			<el-button @click.native="formVisible = false">取消</el-button>
-			<el-button type="primary" @click.native="addSubmit" :loading="loading" v-if="hasPerm(['sys.admin.create'])">提交</el-button>
-		</div>
-	</el-dialog>
+    <el-dialog title="新增管理员" v-model="formVisible" width="450px" :close-on-click-modal="true" append-to-body draggable>
+        <el-form :model="addForm" label-width="90px" :rules="formRules" ref="addFormRef">
+            <el-form-item label="用户名" prop="accountNo">
+                <el-input v-model="addForm.accountNo" clearable autocomplete="off" style="width: 100%"/>
+            </el-form-item>
+            <el-form-item label="密码" prop="password">
+                <el-input v-model="addForm.password" clearable autocomplete="new-password" show-password style="width: 100%"/>
+            </el-form-item>
+            <el-form-item label="真实姓名" prop="realName">
+                <el-input v-model="addForm.realName" clearable autocomplete="off" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="性别" prop="gender">
+                <el-select v-model="addForm.gender" placeholder="请选择" clearable filterable style="width: 150px">
+                    <el-option v-for="item in genderOptions" :key="item.val" :label="item.label" :value="item.val" />
+                </el-select>
+            </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click.native="formVisible = false">取消</el-button>
+            <el-button type="primary" @click.native="addSubmit" :loading="loading" v-if="hasPerm(['sys.admin.create'])">提交</el-button>
+        </div>
+    </el-dialog>
 </template>
 
 <script setup>
@@ -98,4 +98,3 @@ defineExpose({
 <style scoped>
 
 </style>
-

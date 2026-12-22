@@ -59,4 +59,3 @@ const homeUrl = window.location.protocol + "//" + window.location.host + window.
     vertical-align: inherit;
 }
 </style>
-

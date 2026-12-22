@@ -1,23 +1,23 @@
 <template>
-	<el-dialog title="新增" v-model="formVisible" width="500px" :close-on-click-modal="true" append-to-body draggable>
-		<el-form :model="addForm" label-width="70px" :rules="formRules" ref="addFormRef">
-			<el-form-item label="角色" prop="roleId">
-				<el-select v-model="addForm.roleId" placeholder="请输入" @change="onRoleChanged($event)"
-							:remote-method="initRoleList" clearable filterable remote style="width: 100%">
-					<el-option v-for="item in roleSlt.result.list" :key="item.val" :label="item.label" :value="item.val">
-						<span class="slt-option-left">{{item.label}}</span>
-						<span class="slt-option-right">{{item.roleNo}}</span>
-					</el-option>
-					<el-pagination layout="total, prev, pager, next" hide-on-single-page @current-change="onRolePageChanged"
-						        :current-page="roleSlt.pageNo" :page-size="roleSlt.pageSize" :total="roleSlt.result.size"/>
-				</el-select>
-			</el-form-item>
-		</el-form>
-		<div slot="footer" class="dialog-footer">
-			<el-button @click.native="formVisible = false">取消</el-button>
-			<el-button type="primary" @click.native="addSubmit" :loading="loading" v-if="hasPerm(['sys.admin.role.create'])">提交</el-button>
-		</div>
-	</el-dialog>
+    <el-dialog title="新增" v-model="formVisible" width="500px" :close-on-click-modal="true" append-to-body draggable>
+        <el-form :model="addForm" label-width="70px" :rules="formRules" ref="addFormRef">
+            <el-form-item label="角色" prop="roleId">
+                <el-select v-model="addForm.roleId" placeholder="请输入" @change="onRoleChanged($event)"
+                            :remote-method="initRoleList" clearable filterable remote style="width: 100%">
+                    <el-option v-for="item in roleSlt.result.list" :key="item.val" :label="item.label" :value="item.val">
+                        <span class="slt-option-left">{{item.label}}</span>
+                        <span class="slt-option-right">{{item.roleNo}}</span>
+                    </el-option>
+                    <el-pagination layout="total, prev, pager, next" hide-on-single-page @current-change="onRolePageChanged"
+                                :current-page="roleSlt.pageNo" :page-size="roleSlt.pageSize" :total="roleSlt.result.size"/>
+                </el-select>
+            </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+            <el-button @click.native="formVisible = false">取消</el-button>
+            <el-button type="primary" @click.native="addSubmit" :loading="loading" v-if="hasPerm(['sys.admin.role.create'])">提交</el-button>
+        </div>
+    </el-dialog>
 </template>
 
 <script setup>
@@ -110,4 +110,3 @@ defineExpose({
 <style scoped>
 
 </style>
-

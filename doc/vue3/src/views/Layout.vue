@@ -1,35 +1,35 @@
 <template>
-	<el-row class="container">
-		<el-col :span="24" class="header">
-			<el-col :span="10" class="logo" :class="collapsed ? 'logo-collapse-width' : 'logo-width'">
-				<img :src="logoSrc" class="sidebar-logo" /><span class="sidebar-word" v-if="!collapsed">{{settings.title}}</span>
-			</el-col>
-			<el-col :span="10">
-				<div class="tools" @click.prevent="collapsed = !collapsed">
-					<i :class="collapsed ? 'fa fa-indent' : 'fa fa-outdent'"></i>
-				</div>
-			</el-col>
-			<el-col :span="4" class="userinfo">
-				<el-dropdown trigger="hover">
-					<span class="userinfo-inner" @click="refreshSession">
-						<img :src="sysUserAvatar" @click="showBigAvatar" class="avatar"/>
-						{{$util.slice(sysUserName, 10)}}
-					</span>
-					<template #dropdown>
+    <el-row class="container">
+        <el-col :span="24" class="header">
+            <el-col :span="10" class="logo" :class="collapsed ? 'logo-collapse-width' : 'logo-width'">
+                <img :src="logoSrc" class="sidebar-logo" /><span class="sidebar-word" v-if="!collapsed">{{settings.title}}</span>
+            </el-col>
+            <el-col :span="10">
+                <div class="tools" @click.prevent="collapsed = !collapsed">
+                    <i :class="collapsed ? 'fa fa-indent' : 'fa fa-outdent'"></i>
+                </div>
+            </el-col>
+            <el-col :span="4" class="userinfo">
+                <el-dropdown trigger="hover">
+                    <span class="userinfo-inner" @click="refreshSession">
+                        <img :src="sysUserAvatar" @click="showBigAvatar" class="avatar"/>
+                        {{$util.slice(sysUserName, 10)}}
+                    </span>
+                    <template #dropdown>
                         <el-dropdown-menu slot="dropdown" class="header-pop">
                             <el-dropdown-item @click.native="toChangePassword"><span>修改密码</span></el-dropdown-item>
                             <el-dropdown-item divided @click.native="logout"><span>退出登录</span></el-dropdown-item>
                         </el-dropdown-menu>
-					</template>
-				</el-dropdown>
-			</el-col>
-		</el-col>
-		<el-col :span="24" class="main">
-			<aside :class="collapsed ? 'menu-collapsed' : 'menu-expanded'">
-				<!--导航菜单(未折叠)-->
-				<el-menu :default-active="route.path" class="menu-scroll" @open="handleOpen" @close="handleClose"
-				          @select="handleSelect" unique-opened router v-show="!collapsed">
-					<template v-for="(item, idx) in routeList">
+                    </template>
+                </el-dropdown>
+            </el-col>
+        </el-col>
+        <el-col :span="24" class="main">
+            <aside :class="collapsed ? 'menu-collapsed' : 'menu-expanded'">
+                <!--导航菜单(未折叠)-->
+                <el-menu :default-active="route.path" class="menu-scroll" @open="handleOpen" @close="handleClose"
+                            @select="handleSelect" unique-opened router v-show="!collapsed">
+                    <template v-for="(item, idx) in routeList">
                         <div v-if="!item.hidden">
                             <el-menu-item v-if="item.ifExt" :key="'a' + idx" @click="redirectExtUrl(item.path)" :index="''"><!--外链接-->
                                 <svg-icon v-if="item.meta && item.meta.icon" :icon-class="item.meta.icon" />
@@ -44,7 +44,7 @@
                                     <span v-else>{{item.name}}</span>
                                 </template>
                                 <el-menu-item v-for="(child, cidx) in item.children" :index="child.ifExt ? '' : child.path" :key="'a' + idx + '-' + cidx"
-                                             @click="child.ifExt ? redirectExtUrl(child.path) : 'return null'">
+                                                @click="child.ifExt ? redirectExtUrl(child.path) : 'return null'">
                                     <div v-if="!child.hidden">
                                         <svg-icon v-if="child.meta && child.meta.icon" :icon-class="child.meta.icon" />
                                         <span v-if="child.meta && child.meta.title">{{child.meta.title}}</span>
@@ -59,22 +59,22 @@
                                 <span v-else>{{item.children[0].name}}</span>
                             </el-menu-item>
                         </div>
-					</template>
-				</el-menu>
-				<!--导航菜单(折叠后)-->
-				<ul class="el-menu collapsed" v-show="collapsed" ref="menuCollapsed">
-					<li v-for="(item, idx) in routeList" :key="'c' + idx" class="el-submenu item" v-show="!item.hidden">
-						<template v-if="item.ifExt"><!--外链接-->
-							<div class="el-submenu__title collapsed-item" @click="redirectExtUrl(item.path)">
+                    </template>
+                </el-menu>
+                <!--导航菜单(折叠后)-->
+                <ul class="el-menu collapsed" v-show="collapsed" ref="menuCollapsed">
+                    <li v-for="(item, idx) in routeList" :key="'c' + idx" class="el-submenu item" v-show="!item.hidden">
+                        <template v-if="item.ifExt"><!--外链接-->
+                            <div class="el-submenu__title collapsed-item" @click="redirectExtUrl(item.path)">
                             <svg-icon v-if="item.meta && item.meta.icon" :icon-class="item.meta.icon" />
-							</div>
-						</template>
-						<template v-else-if="!item.leaf"><!--非叶子节点-->
-							<div class="el-submenu__title collapsed-item" @mouseover="showMenu(idx, true)" @mouseout="showMenu(idx, false)">
+                            </div>
+                        </template>
+                        <template v-else-if="!item.leaf"><!--非叶子节点-->
+                            <div class="el-submenu__title collapsed-item" @mouseover="showMenu(idx, true)" @mouseout="showMenu(idx, false)">
                             <svg-icon v-if="item.meta && item.meta.icon" :icon-class="item.meta.icon" />
-							</div>
-							<ul class="el-menu submenu" :class="'submenu-hook-' + idx" @mouseover="showMenu(idx, true)" @mouseout="showMenu(idx, false)">
-								<li v-for="child in item.children" :key="child.path" class="collapsed-subitem"
+                            </div>
+                            <ul class="el-menu submenu" :class="'submenu-hook-' + idx" @mouseover="showMenu(idx, true)" @mouseout="showMenu(idx, false)">
+                                <li v-for="child in item.children" :key="child.path" class="collapsed-subitem"
                                     :class="route.path == child.path ? 'is-active' : ''"
                                     @click="child.ifExt ? redirectExtUrl(child.path) : route.path != child.path && $router.push(child.path)">
                                 <div v-if="!child.hidden">
@@ -82,63 +82,63 @@
                                     <span v-if="child.meta && child.meta.title">{{child.meta.title}}</span>
                                     <span v-else>{{child.name}}</span>
                                 </div>
-								</li>
-							</ul>
-						</template>
-						<template v-else><!--叶子节点-->
-							<div class="el-submenu__title collapsed-item"
+                                </li>
+                            </ul>
+                        </template>
+                        <template v-else><!--叶子节点-->
+                            <div class="el-submenu__title collapsed-item"
                                     :class="route.path == item.children[0].path ? 'is-active' : ''"
                                     @click="route.path != item.children[0].path && $router.push(item.children[0].path)">
                                 <svg-icon v-if="item.children[0].meta && item.children[0].meta.icon" :icon-class="item.children[0].meta.icon" />
-							</div>
-						</template>
-					</li>
-				</ul>
-			</aside>
-			<section class="content-container">
-				<div class="grid-content bg-purple-light">
-					<el-col :span="24" class="breadcrumb-container">
-						<el-breadcrumb separator="/" :separator-icon="ArrowRight" class="breadcrumb-inner">
-							<el-breadcrumb-item v-for="item in route.matched" :key="item.path" class="title">
-								<span v-if="item.meta.title || item.name">{{item.meta.title || item.name}}</span>
-							</el-breadcrumb-item>
-						</el-breadcrumb>
-					</el-col>
-					<br/>
-					<el-col :span="24" class="content-wrapper">
+                            </div>
+                        </template>
+                    </li>
+                </ul>
+            </aside>
+            <section class="content-container">
+                <div class="grid-content bg-purple-light">
+                    <el-col :span="24" class="breadcrumb-container">
+                        <el-breadcrumb separator="/" :separator-icon="ArrowRight" class="breadcrumb-inner">
+                            <el-breadcrumb-item v-for="item in route.matched" :key="item.path" class="title">
+                                <span v-if="item.meta.title || item.name">{{item.meta.title || item.name}}</span>
+                            </el-breadcrumb-item>
+                        </el-breadcrumb>
+                    </el-col>
+                    <br/>
+                    <el-col :span="24" class="content-wrapper">
                         <router-view v-slot="{ Component }">
                             <transition>
                                 <component :is="Component" />
                             </transition>
                         </router-view>
-					</el-col>
-				</div>
+                    </el-col>
+                </div>
 
-				<el-dialog v-model="isAvatarVisible" width="580px" :before-close="closeBigAvatar" draggable>
-					<img :src="sysUserAvatar" class="avatar big-avatar" />
-				</el-dialog>
+                <el-dialog v-model="isAvatarVisible" width="580px" :before-close="closeBigAvatar" draggable>
+                    <img :src="sysUserAvatar" class="avatar big-avatar" />
+                </el-dialog>
 
-				<!--修改密码界面-->
-				<el-dialog title="修改密码" v-model="pwdFormVisible" width="450px" :close-on-click-modal="true" draggable>
-					<el-form :model="pwdForm" label-width="100px" :rules="pwdFormRules" ref="pwdFormRef">
-						<el-form-item label="原密码" prop="oldPassword">
-							<el-input v-model="pwdForm.oldPassword" clearable autocomplete="off" show-password style="width: 100%" />
-						</el-form-item>
-						<el-form-item label="新密码" prop="password">
-							<el-input v-model="pwdForm.password" clearable autocomplete="off" show-password style="width: 100%" />
-						</el-form-item>
-						<el-form-item label="重复新密码" prop="rptPassword">
-							<el-input v-model="pwdForm.rptPassword" clearable autocomplete="off" show-password style="width: 100%" />
-						</el-form-item>
-					</el-form>
-					<div slot="footer" class="dialog-footer">
-						<el-button @click.native="pwdFormVisible = false">取消</el-button>
-						<el-button type="primary" @click.native="pwdSubmit" :loading="pwdLoading">提交</el-button>
-					</div>
-				</el-dialog>
-			</section>
-		</el-col>
-	</el-row>
+                <!--修改密码界面-->
+                <el-dialog title="修改密码" v-model="pwdFormVisible" width="450px" :close-on-click-modal="true" draggable>
+                    <el-form :model="pwdForm" label-width="100px" :rules="pwdFormRules" ref="pwdFormRef">
+                        <el-form-item label="原密码" prop="oldPassword">
+                            <el-input v-model="pwdForm.oldPassword" clearable autocomplete="off" show-password style="width: 100%" />
+                        </el-form-item>
+                        <el-form-item label="新密码" prop="password">
+                            <el-input v-model="pwdForm.password" clearable autocomplete="off" show-password style="width: 100%" />
+                        </el-form-item>
+                        <el-form-item label="重复新密码" prop="rptPassword">
+                            <el-input v-model="pwdForm.rptPassword" clearable autocomplete="off" show-password style="width: 100%" />
+                        </el-form-item>
+                    </el-form>
+                    <div slot="footer" class="dialog-footer">
+                        <el-button @click.native="pwdFormVisible = false">取消</el-button>
+                        <el-button type="primary" @click.native="pwdSubmit" :loading="pwdLoading">提交</el-button>
+                    </div>
+                </el-dialog>
+            </section>
+        </el-col>
+    </el-row>
 </template>
 
 <script setup>
@@ -368,32 +368,32 @@ resolveUser();
                 width: auto !important;
             }
             .collapsed {
-				width: 60px;
-				overflow: visible;
-				.item { position: relative; }
-				.collapsed-item {
-					height: 56px; line-height: 56px; text-align: center; padding: 0 !important; cursor: pointer;
-					:deep(.svg-icon) { width: 20px; height: 20px; vertical-align: middle; }
-					&.is-active { color: $color-primary; background: #ecf5ff; }
-					&:hover { background: #eef1f6; }
-				}
-				.submenu {
-					position: absolute; top: 0px; left: 60px; z-index: 99999; height: auto;
-					display: none; min-width: 160px; padding: 4px 0;
-					border: 1px solid #ebeef5; border-radius: 4px; background: #fff;
-					box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
-				}
-				.item:hover > .submenu { display: block; }
-				.collapsed-subitem {
-					height: 40px; line-height: 40px; padding: 0 16px; white-space: nowrap; cursor: pointer;
-					color: #303133;
-					:deep(.svg-icon) { width: 16px; height: 16px; margin-right: 10px; vertical-align: middle; }
-					&:hover { background: #f5f7fa; }
-					&.is-active { color: $color-primary; background: #ecf5ff; }
-				}
-			}
-		}
-		.menu-collapsed {
+                width: 60px;
+                overflow: visible;
+                .item { position: relative; }
+                .collapsed-item {
+                    height: 56px; line-height: 56px; text-align: center; padding: 0 !important; cursor: pointer;
+                    :deep(.svg-icon) { width: 20px; height: 20px; vertical-align: middle; }
+                    &.is-active { color: $color-primary; background: #ecf5ff; }
+                    &:hover { background: #eef1f6; }
+                }
+                .submenu {
+                    position: absolute; top: 0px; left: 60px; z-index: 99999; height: auto;
+                    display: none; min-width: 160px; padding: 4px 0;
+                    border: 1px solid #ebeef5; border-radius: 4px; background: #fff;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+                }
+                .item:hover > .submenu { display: block; }
+                .collapsed-subitem {
+                    height: 40px; line-height: 40px; padding: 0 16px; white-space: nowrap; cursor: pointer;
+                    color: #303133;
+                    :deep(.svg-icon) { width: 16px; height: 16px; margin-right: 10px; vertical-align: middle; }
+                    &:hover { background: #f5f7fa; }
+                    &.is-active { color: $color-primary; background: #ecf5ff; }
+                }
+            }
+        }
+        .menu-collapsed {
             flex: 0 0 60px;
             width: 60px;
         }

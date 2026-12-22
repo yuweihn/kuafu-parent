@@ -5,37 +5,37 @@ import Layout from '@/views/Layout';
 
 
 export const basicRoutes = [
-	{
+    {
         path: '/login',
         name: '',
         component: () => import('@/views/Login'),
         hidden: true
-	},
-	{
+    },
+    {
         path: '/404',
         name: '',
         component: () => import('@/views/404'),
         hidden: true
-	},
+    },
 //	{
 //		path: '/',
 //		redirect: '/home',
 //		hidden: true
 //	},
-	{
-		path: '/shit',//没意义，凑数的
-		name: '',
-		component: Layout,
-		leaf: true,
-		children: [
-			{
+    {
+        path: '/shit',//没意义，凑数的
+        name: '',
+        component: Layout,
+        leaf: true,
+        children: [
+            {
                 path: '/',
                 name: 'home',
                 component: () => import('@/views/Home'),
                 meta: {title: '首页', icon: 'home'}
-			}
-		]
-	}
+            }
+        ]
+    }
 ];
 
 export const createBasicRouter = () => createRouter({
@@ -51,5 +51,3 @@ export const createBasicRouter = () => createRouter({
     }
 });
 export const router = createBasicRouter();
-
-
