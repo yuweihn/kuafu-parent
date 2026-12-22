@@ -105,38 +105,46 @@ service.interceptors.response.use(res => {
 },
 error => {
     console.log('Error: ' + error);
-    let { message } = error;
-    modal.msgError(message);
+    let msg = error.response?.data?.msg;
+    if (!msg) {
+        msg = error.message || '请求失败';
+    }
+    modal.msgError(msg);
+    error.message = msg;
     return Promise.reject(error);
 });
 
 export default {
-    get: function(url, params, headers) {
+    get: function(url, params, headers, config) {
         return service({
+            ...(config || {}),
             url: url,
             method: 'get',
             headers: headers ? headers : {},
             params: params ? params : null
         });
     },
-    post: function(url, params, headers) {
+    post: function(url, params, headers, config) {
         return service({
+            ...(config || {}),
             url: url,
             method: 'post',
             headers: headers ? headers : {},
             data: params ? params : null
         });
     },
-    put: function(url, params, headers) {
+    put: function(url, params, headers, config) {
         return service({
+            ...(config || {}),
             url: url,
             method: 'put',
             headers: headers ? headers : {},
             data: params ? params : null
         });
     },
-    delete: function(url, params, headers) {
+    delete: function(url, params, headers, config) {
         return service({
+            ...(config || {}),
             url: url,
             method: 'delete',
             headers: headers ? headers : {},
