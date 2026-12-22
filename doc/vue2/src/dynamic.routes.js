@@ -26,12 +26,11 @@ const dynamicRoutes = {
             return new Promise(resolve => {
                 // 向后端请求权限菜单数据
                 axios.get(global.baseUrl + '/sys/admin/permission/menu/list', {}).then((res) => {
-                    if (res.data.code === '0000') {
-                        Message({type: "success", message: res.data.msg});
-                        var menus = filterAsyncRouters(res.data.data);
+                    if (res.data.code === '0000' && Array.isArray(res.data.data) && res.data.data.length) {
+                        var menus = filterAsyncRouters(JSON.parse(JSON.stringify(res.data.data)));
                         postRouters(commit, resolve, menus);
                     } else {
-                        Message.error(res.data.msg);
+                        Message.error(res.data.code === '0000' ? '后端未返回菜单' : res.data.msg);
                         postRouters(commit, resolve);
                     }
                 }).catch((err) => {
@@ -56,6 +55,10 @@ function postRouters(commit, resolve, routers) {
 }
 function filterAsyncRouters(routers) {
     return routers.filter(router => {
+        // 后端菜单自带 meta；若返回扁平 title/icon，这里统一转成 meta 结构
+        if (!router.meta && (router.title || router.icon)) {
+            router.meta = { title: router.title, icon: router.icon };
+        }
         if (router.ifExt) {
             return true;
         }

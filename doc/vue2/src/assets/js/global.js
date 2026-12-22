@@ -6,9 +6,9 @@ let signSecret = import.meta.env.VITE_SIGN_SECRET;
 let tokenHeaderName = "x-token";
 
 export default {
-	baseUrl,
-	signKey,
-	signSecret,
-	tokenHeaderName
+    baseUrl,
+    signKey,
+    signSecret,
+    tokenHeaderName
 }
 

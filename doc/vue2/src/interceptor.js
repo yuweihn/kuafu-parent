@@ -4,6 +4,16 @@ import { Message } from 'element-ui';
 import global from './assets/js/global';
 import session from './assets/js/session';
 
+// 拦截器与页面 catch 可能对同一次错误各弹一次，相同文案 1.5s 内只显示一次
+let lastErr = { msg: '', time: 0 };
+const rawError = Message.error;
+Message.error = function (msg) {
+    const now = Date.now();
+    if (msg === lastErr.msg && now - lastErr.time < 1500) return;
+    lastErr = { msg, time: now };
+    return rawError.call(Message, msg);
+};
+
 // ==================== 请求拦截器 ====================
 axios.interceptors.request.use(
     (config) => {
@@ -42,22 +52,20 @@ axios.interceptors.response.use(
         return response;
     },
     (error) => {
-        // axios 1.x 会将 HTTP 错误状态（4xx/5xx）抛到这里
-        if (error.response) {
-            const { status } = error.response;
-            if (status === 401) {
-                session.removeUser();
-                session.removeToken();
-                location.href = './';
-            } else if (status === 403) {
-                Message.error('无权访问该资源');
-            } else if (status >= 500) {
-                Message.error('服务器错误，请稍后重试');
-            }
-        } else if (error.request) {
-            Message.error('网络请求失败，请检查网络连接');
+        const status = error.response?.status;
+        if (status === 401) {
+            session.removeUser();
+            session.removeToken();
+            location.href = './';
         } else {
-            Message.error(error.message || '请求配置出错');
+            const msg = error.response?.data?.msg
+                || (status >= 500 && '服务器错误，请稍后重试')
+                || (status === 403 && '无权访问该资源')
+                || (error.request && '网络请求失败，请检查网络连接')
+                || error.message
+                || '请求配置出错';
+            Message.error(msg);
+            error.message = msg;
         }
         return Promise.reject(error);
     }
