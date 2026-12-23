@@ -400,20 +400,4 @@ public class SshTool {
 			return result;
 		}
 	}
-
-	/**
-	 * 从 `nginx version: nginx/1.24.0` 中提取版本号
-	 */
-	public static String parseVersion(String output) {
-		if (output == null) {
-			return "";
-		}
-		for (String line: output.split("\n")) {
-			int idx = line.indexOf("nginx/");
-			if (idx >= 0) {
-				return line.substring(idx).trim();
-			}
-		}
-		return output.trim();
-	}
 }
