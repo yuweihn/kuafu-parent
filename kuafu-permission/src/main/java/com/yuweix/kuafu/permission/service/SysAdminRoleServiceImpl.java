@@ -1,7 +1,6 @@
 package com.yuweix.kuafu.permission.service;
 
 
-import com.yuweix.kuafu.core.BeanUtil;
 import com.yuweix.kuafu.core.DateUtil;
 import com.yuweix.kuafu.dao.mybatis.where.Criteria;
 import com.yuweix.kuafu.dao.mybatis.where.Operator;
@@ -16,9 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 
 /**
@@ -71,41 +68,53 @@ public class SysAdminRoleServiceImpl implements SysAdminRoleService {
 		List<SysAdminRoleRel> relList = sysAdminRoleRelDao.findList(criteria, null);
 
 		/**
-		 * 之前已经分配的角色，如果仍在待分配的角色列表中，则保留，否则删除
+		 * 目标角色去重；已有角色收集成 Set，后续内存判断，不再逐个查库
 		 */
+		Set<Long> targetRoleIds = new HashSet<>();
+		if (!CollectionUtils.isEmpty(roleIdList)) {
+			for (Long roleId: roleIdList) {
+				if (roleId != null) {
+					targetRoleIds.add(roleId);
+				}
+			}
+		}
+		Set<Long> existRoleIds = new HashSet<>();
+
+		/**
+		 * 之前已经分配的角色，如果仍在待分配的角色列表中，则保留，否则加入待删除列表
+		 */
+		List<SysAdminRoleRel> deleteList = new ArrayList<>();
 		if (!CollectionUtils.isEmpty(relList)) {
 			for (SysAdminRoleRel rel: relList) {
-				boolean exists = false;
-				if (!CollectionUtils.isEmpty(roleIdList)) {
-					exists = BeanUtil.exists(roleIdList, rel.getRoleId());
-				}
-				if (!exists) {
-					sysAdminRoleRelDao.delete(rel);
+				existRoleIds.add(rel.getRoleId());
+				if (!targetRoleIds.contains(rel.getRoleId())) {
+					deleteList.add(rel);
 				}
 			}
 		}
 
 		/**
-		 * 分配新角色；
+		 * 分配新角色（只挑原列表中不存在的，循环内不再查库）
 		 */
-		if (!CollectionUtils.isEmpty(roleIdList)) {
-			Date now = new Date();
-			for (long roleId: roleIdList) {
-				boolean hasThisRole = sysAdminRoleRelDao.hasRole(adminId, roleId);
-				if (hasThisRole) {
-					continue;
-				}
-
-				long id = seqSysAdminRoleRel.next();
-				SysAdminRoleRel sarr = new SysAdminRoleRel();
-				sarr.setId(id);
-				sarr.setAdminId(adminId);
-				sarr.setRoleId(roleId);
-				sarr.setCreator(modifier);
-				sarr.setCreateTime(now);
-				sysAdminRoleRelDao.insertSelective(sarr);
+		List<SysAdminRoleRel> insertList = new ArrayList<>();
+		Date now = new Date();
+		for (Long roleId: targetRoleIds) {
+			if (existRoleIds.contains(roleId)) {
+				continue;
 			}
+			SysAdminRoleRel sarr = new SysAdminRoleRel();
+			sarr.setId(seqSysAdminRoleRel.next());
+			sarr.setAdminId(adminId);
+			sarr.setRoleId(roleId);
+			sarr.setCreator(modifier);
+			sarr.setCreateTime(now);
+			insertList.add(sarr);
 		}
+
+		/**
+		 * 一次批量删除、一次批量插入，并合并清理缓存
+		 */
+		sysAdminRoleRelDao.batchSave(deleteList, insertList);
 	}
 
 	@Override
