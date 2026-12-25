@@ -14,7 +14,7 @@ import java.lang.reflect.Field;
  * @author yuwei
  */
 public abstract class CacheableDao<T extends Serializable, PK extends Serializable> extends AbstractDao<T, PK> {
-	public static final long DEFAULT_CACHE_TIMEOUT = 3600;
+	public static final long DEFAULT_CACHE_TIMEOUT = 60 * 60;
 
 	@Autowired
 	protected PersistCache cache;
@@ -124,11 +124,41 @@ public abstract class CacheableDao<T extends Serializable, PK extends Serializab
 	}
 
 	@Override
+	public int updateByPrimaryKeyExcludeVersion(@Shard T t) {
+		PK id = getId(t);
+		T t0 = getMapper().selectOneById(id, clz);
+
+		int n = getMapper().updateByPrimaryKeyExcludeVersion(t);
+		if (t != null) {
+			handleChange(t);
+		}
+		if (t0 != null) {
+			handleChange(t0);
+		}
+		return n;
+	}
+
+	@Override
 	public int updateByPrimaryKeySelective(@Shard T t) {
 		PK id = getId(t);
 		T t0 = getMapper().selectOneById(id, clz);
 
 		int n = getMapper().updateByPrimaryKeySelective(t);
+		if (t != null) {
+			handleChange(t);
+		}
+		if (t0 != null) {
+			handleChange(t0);
+		}
+		return n;
+	}
+
+	@Override
+	public int updateByPrimaryKeySelectiveExcludeVersion(@Shard T t) {
+		PK id = getId(t);
+		T t0 = getMapper().selectOneById(id, clz);
+
+		int n = getMapper().updateByPrimaryKeySelectiveExcludeVersion(t);
 		if (t != null) {
 			handleChange(t);
 		}
