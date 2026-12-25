@@ -14,7 +14,7 @@ import java.lang.reflect.Field;
  * @author yuwei
  */
 public abstract class CacheableDao<T extends Serializable, PK extends Serializable> extends AbstractDao<T, PK> {
-	public static final long DEFAULT_CACHE_TIMEOUT = 3600;
+	public static final long DEFAULT_CACHE_TIMEOUT = 60 * 60;
 
 	@Autowired
 	protected PersistCache cache;
