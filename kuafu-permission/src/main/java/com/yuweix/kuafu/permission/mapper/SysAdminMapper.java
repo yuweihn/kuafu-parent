@@ -2,11 +2,11 @@ package com.yuweix.kuafu.permission.mapper;
 
 
 import com.yuweix.kuafu.dao.PersistUtil;
+import com.yuweix.kuafu.dao.mybatis.BaseMapper;
+import com.yuweix.kuafu.dao.mybatis.provider.AbstractProvider;
 import com.yuweix.kuafu.permission.model.SysAdmin;
 import com.yuweix.kuafu.permission.model.SysAdminRoleRel;
 import com.yuweix.kuafu.permission.model.SysRolePermissionRel;
-import com.yuweix.kuafu.dao.mybatis.BaseMapper;
-import com.yuweix.kuafu.dao.mybatis.provider.AbstractProvider;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.SelectProvider;
 
