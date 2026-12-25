@@ -21,4 +21,10 @@ public interface SysRolePermissionRelDao extends Dao<SysRolePermissionRel, Long>
 	 */
 	SysRolePermissionRel queryByRoleIdAndPermId(long roleId, long permId);
 	void deleteByRoleIdAndPermIdFromCache(long roleId, long permId);
+
+	/**
+	 * 增量批量保存：一次批量删除、一次批量插入，并合并清理相关缓存
+	 * 这里的roleId是同一个
+	 */
+	void batchSave(List<SysRolePermissionRel> deleteList, List<SysRolePermissionRel> insertList);
 }

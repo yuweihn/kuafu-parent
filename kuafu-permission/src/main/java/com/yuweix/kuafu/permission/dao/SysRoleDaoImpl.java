@@ -1,11 +1,11 @@
 package com.yuweix.kuafu.permission.dao;
 
 
-import com.yuweix.kuafu.permission.mapper.SysRoleMapper;
-import com.yuweix.kuafu.permission.model.SysRole;
 import com.yuweix.kuafu.dao.mybatis.BaseMapper;
 import com.yuweix.kuafu.dao.mybatis.CacheableDao;
 import com.yuweix.kuafu.permission.common.Properties;
+import com.yuweix.kuafu.permission.mapper.SysRoleMapper;
+import com.yuweix.kuafu.permission.model.SysRole;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Repository;
 
