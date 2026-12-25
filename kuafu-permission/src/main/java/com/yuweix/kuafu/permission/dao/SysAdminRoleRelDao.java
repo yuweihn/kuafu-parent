@@ -28,4 +28,10 @@ public interface SysAdminRoleRelDao extends Dao<SysAdminRoleRel, Long> {
 	 */
 	SysAdminRoleRel queryByAdminIdAndRoleId(long adminId, long roleId);
 	void deleteByAdminIdAndRoleIdFromCache(long adminId, long roleId);
+
+	/**
+	 * 增量批量保存：一次批量删除、一次批量插入，并合并清理相关缓存
+	 * 这里的adminId是同一个
+	 */
+	void batchSave(List<SysAdminRoleRel> deleteList, List<SysAdminRoleRel> insertList);
 }

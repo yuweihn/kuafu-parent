@@ -16,6 +16,9 @@ public interface SysPermissionDao extends Dao<SysPermission, Long> {
 	List<SysPermission> queryPermissionList(List<Long> idList, Long parentId, String keywords, List<String> permTypeList
 			, Boolean visible, Integer pageNo, Integer pageSize);
 
+	List<SysPermission> getPermissionAllFromCache();
+	void deletePermissionAllFromCache();
+
 	SysPermission queryPermissionByNo(String permNo);
 	void deletePermissionByNoFromCache(String permNo);
 
