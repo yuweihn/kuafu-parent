@@ -1,7 +1,6 @@
 package com.yuweix.kuafu.permission.service;
 
 
-import com.yuweix.kuafu.core.BeanUtil;
 import com.yuweix.kuafu.permission.dao.SysRolePermissionRelDao;
 import com.yuweix.kuafu.permission.model.SysRolePermissionRel;
 import com.yuweix.kuafu.sequence.base.Sequence;
@@ -9,8 +8,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 
 /**
@@ -24,7 +22,7 @@ public class SysRolePermissionServiceImpl implements SysRolePermissionService {
 	@Resource
 	private Sequence seqSysRolePermissionRel;
 
-	
+
 	@Override
 	public List<Long> queryPermissionIdListByRoleId(long roleId) {
 		return sysRolePermissionRelDao.queryPermIdListByRoleId(roleId);
@@ -35,40 +33,52 @@ public class SysRolePermissionServiceImpl implements SysRolePermissionService {
 		List<SysRolePermissionRel> relList = sysRolePermissionRelDao.queryListByRoleId(roleId);
 
 		/**
-		 * 之前已经分配的权限，如果仍在待分配的权限列表中，则保留，否则删除
+		 * 目标权限去重；已有权限收集成 Set，后续内存判断，不再逐个查库
 		 */
+		Set<Long> targetPermIds = new HashSet<>();
+		if (!CollectionUtils.isEmpty(permIdList)) {
+			for (Long permId: permIdList) {
+				if (permId != null) {
+					targetPermIds.add(permId);
+				}
+			}
+		}
+		Set<Long> existPermIds = new HashSet<>();
+
+		/**
+		 * 之前已经分配的权限，如果仍在待分配的权限列表中，则保留，否则加入待删除列表
+		 */
+		List<SysRolePermissionRel> deleteList = new ArrayList<>();
 		if (!CollectionUtils.isEmpty(relList)) {
 			for (SysRolePermissionRel rel: relList) {
-				boolean exists = false;
-				if (!CollectionUtils.isEmpty(permIdList)) {
-					exists = BeanUtil.exists(permIdList, rel.getPermId());
-				}
-				if (!exists) {
-					sysRolePermissionRelDao.delete(rel);
+				existPermIds.add(rel.getPermId());
+				if (!targetPermIds.contains(rel.getPermId())) {
+					deleteList.add(rel);
 				}
 			}
 		}
 
 		/**
-		 * 分配新权限；
+		 * 分配新权限（只挑原列表中不存在的，循环内不再查库）
 		 */
-		if (!CollectionUtils.isEmpty(permIdList)) {
-			Date now = new Date();
-			for (long permId: permIdList) {
-				SysRolePermissionRel rel = sysRolePermissionRelDao.queryByRoleIdAndPermId(roleId, permId);
-				if (rel != null) {
-					continue;
-				}
-
-				long id = seqSysRolePermissionRel.next();
-				SysRolePermissionRel rel0 = new SysRolePermissionRel();
-				rel0.setId(id);
-				rel0.setRoleId(roleId);
-				rel0.setPermId(permId);
-				rel0.setCreator(modifier);
-				rel0.setCreateTime(now);
-				sysRolePermissionRelDao.insertSelective(rel0);
+		List<SysRolePermissionRel> insertList = new ArrayList<>();
+		Date now = new Date();
+		for (Long permId: targetPermIds) {
+			if (existPermIds.contains(permId)) {
+				continue;
 			}
+			SysRolePermissionRel rel0 = new SysRolePermissionRel();
+			rel0.setId(seqSysRolePermissionRel.next());
+			rel0.setRoleId(roleId);
+			rel0.setPermId(permId);
+			rel0.setCreator(modifier);
+			rel0.setCreateTime(now);
+			insertList.add(rel0);
 		}
+
+		/**
+		 * 一次批量删除、一次批量插入，并合并清理缓存
+		 */
+		sysRolePermissionRelDao.batchSave(deleteList, insertList);
 	}
 }
