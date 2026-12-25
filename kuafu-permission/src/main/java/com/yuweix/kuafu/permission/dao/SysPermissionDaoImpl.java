@@ -109,7 +109,7 @@ public class SysPermissionDaoImpl extends CacheableDao<SysPermission, Long> impl
 		if (list != null) {
 			return list;
 		}
-		list = sysPermissionMapper.findList(null, null, null);
+		list = sysPermissionMapper.findList(null, null, clz);
 		if (list == null) {
 			list = new ArrayList<>();
 		}
