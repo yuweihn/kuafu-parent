@@ -8,6 +8,8 @@ import com.yuweix.kuafu.permission.dto.SysAdminRoleDTO;
 import com.yuweix.kuafu.permission.model.SysAdmin;
 import com.yuweix.kuafu.permission.model.SysAdminRoleRel;
 import com.yuweix.kuafu.permission.model.SysRole;
+import org.apache.ibatis.annotations.DeleteProvider;
+import org.apache.ibatis.annotations.InsertProvider;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.SelectProvider;
 
@@ -32,7 +34,34 @@ public interface SysAdminRoleRelMapper extends BaseMapper<SysAdminRoleRel, Long>
 	List<SysAdminRoleDTO> queryAdminRoleListByAdminId(@Param("adminId")Long adminId, @Param("roleId")Long roleId
 			, @Param("keywords")String keywords, @Param("pageNo")Integer pageNo, @Param("pageSize")Integer pageSize);
 
+	@DeleteProvider(type = Provider.class, method = "batchDeleteByIds")
+	int batchDeleteByIds(@Param("adminId")long adminId, @Param("ids")List<Long> ids);
+
+	@InsertProvider(type = Provider.class, method = "batchInsert")
+	int batchInsert(@Param("list")List<SysAdminRoleRel> list);
+
 	class Provider extends AbstractProvider {
+		public String batchDeleteByIds(Map<String, Object> param) {
+			StringBuilder builder = new StringBuilder("");
+			builder.append("<script>");
+			builder.append(" delete from ").append(PersistUtil.getTableName(SysAdminRoleRel.class))
+					.append(" where admin_id = #{adminId} and id in ");
+			builder.append("<foreach item='item' collection='ids' open='(' separator=',' close=')'>#{item}</foreach>");
+			builder.append("</script>");
+			return builder.toString();
+		}
+
+		public String batchInsert(Map<String, Object> param) {
+			StringBuilder builder = new StringBuilder("");
+			builder.append("<script>");
+			builder.append(" insert into ").append(PersistUtil.getTableName(SysAdminRoleRel.class))
+					.append(" (id, admin_id, role_id, version, creator, create_time) values ");
+			builder.append("<foreach item='item' collection='list' open='' separator=',' close=''>")
+					.append("(#{item.id}, #{item.adminId}, #{item.roleId}, #{item.version}, #{item.creator}, #{item.createTime})")
+					.append("</foreach>");
+			builder.append("</script>");
+			return builder.toString();
+		}
 		public String hasRole(Map<String, Object> param) {
 			StringBuilder builder = new StringBuilder("");
 			builder.append("  select count(id) > 0 ")
