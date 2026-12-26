@@ -43,6 +43,11 @@ import SaveAsDialog from '@/components/SaveAsDialog';
 
 const app = createApp(App);
 
+// 同源其他标签页登出时，同步清理本标签页会话并跳登录
+session.bindLogoutSync(() => {
+    location.href = './';
+});
+
 // 全局方法挂载
 app.config.globalProperties.settings = settings;
 app.config.globalProperties.request = request;

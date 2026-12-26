@@ -47,9 +47,9 @@ service.interceptors.request.use(config => {
             data: typeof config.data === 'object' ? JSON.stringify(config.data) : config.data,
             time: new Date().getTime()
         }
-        const preRequestObj = cache.session.getJSON('pre_request');
+        const preRequestObj = cache.session.getJson('pre_request');
         if (preRequestObj === undefined || preRequestObj === null || preRequestObj === '') {
-            cache.session.setJSON('pre_request', requestObj);
+            cache.session.setJson('pre_request', requestObj);
         } else {
             const s_url = preRequestObj.url;                // 请求地址
             const s_data = preRequestObj.data;              // 请求数据
@@ -59,7 +59,7 @@ service.interceptors.request.use(config => {
                 const message = '数据正在处理，请勿重复提交';
                 return Promise.reject(new Error(message));
             } else {
-                cache.session.setJSON('pre_request', requestObj);
+                cache.session.setJson('pre_request', requestObj);
             }
         }
     }
@@ -68,7 +68,7 @@ service.interceptors.request.use(config => {
     const timestamp = new Date().getTime();
     const signVal = md5("key=" + sign.key + "&secret=" + sign.secret + "&timestamp=" + timestamp);
     const tokenV = session.getToken();
-    if (tokenV != null && tokenV != "undefined") {
+    if (tokenV) {
         config.headers[sign.tokenName] = tokenV;
     }
     config.headers['key'] = sign.key;
@@ -77,8 +77,10 @@ service.interceptors.request.use(config => {
     return config;
 }, error => {
     console.log('Error: ' + error);
-    Promise.reject(error);
+    return Promise.reject(error);
 });
+
+let redirectingOnUnLogin = false;
 
 // 响应拦截器
 service.interceptors.response.use(res => {
@@ -91,10 +93,12 @@ service.interceptors.response.use(res => {
     //响应状态码
     const responseObj = res.data || errorCode.unknown;
     if (responseObj.code === errorCode.unLogin.code) {
-        session.removeUser();
-        session.removeToken();
+        session.clearAuth();
         modal.msgError(responseObj.msg);
-        location.href = './';
+        if (!redirectingOnUnLogin) {
+            redirectingOnUnLogin = true;
+            location.href = './';
+        }
         return Promise.reject(new Error(responseObj.msg));
     } else if (responseObj.code !== errorCode.success.code) {
         modal.msgError(responseObj.msg);

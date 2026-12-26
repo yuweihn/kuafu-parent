@@ -13,7 +13,11 @@ router.beforeEach((to, from, next) => {
     document.title = defaultTitle + (to.meta.title ? ' - ' + to.meta.title : '');
 
     const user = session.getUser();
-    if (!user) {
+    const token = session.getToken();
+    if (!token) {
+        session.clearAuth({ silent: true });
+    }
+    if (!user || !token) {
         if (to.path === '/login') {
             next();
         } else {

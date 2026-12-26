@@ -19,9 +19,15 @@ router.beforeEach((to, from, next) => {
                             : (defaultTitle || to.meta.title || "");
 
     const user = session.getUser();
+    const token = session.getToken();
     const drs = dynamicRouteStore();
+
+    // 仅有 user 没有 token 属于脏数据，视为未登录并清理
+    if (!token) {
+        session.clearAuth({ silent: true });
+    }
     const dbs = dynamicButtonStore();
-    if (!user) {
+    if (!user || !token) {
         if (to.path === '/login') {
             next();
         } else {
