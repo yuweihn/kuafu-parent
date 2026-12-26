@@ -244,12 +244,12 @@
                 var me = this;
                 this.$confirm('确定退出吗?', '提示', {}).then(() => {
                     me.$axios.post(me.$global.baseUrl + '/admin/logout', '').then((res) => {
-                        me.$session.removeUser();
-                        me.$session.removeToken();
+                        me.$session.clearAuth();
                         me.removeDynamicLoaded();
                         me.$router.push({path: '/login'});
                     }).catch((err) => {
                         me.$message.error(err.message);
+                        me.$session.clearAuth();
                         me.$router.push({path: '/login'});
                     });
                 }).catch(() => {

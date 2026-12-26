@@ -25,7 +25,7 @@ axios.interceptors.request.use(
         const token = session.getToken();
 
         // 适配 axios 1.x：直接操作 config.headers
-        if (token != null && token !== 'undefined') {
+        if (token) {
             config.headers[global.tokenHeaderName] = token;
         }
         config.headers['key'] = key;
@@ -39,14 +39,21 @@ axios.interceptors.request.use(
     }
 );
 
+let redirectingOnUnLogin = false;
+function handleUnLogin() {
+    session.clearAuth();
+    if (!redirectingOnUnLogin) {
+        redirectingOnUnLogin = true;
+        location.href = './';
+    }
+}
+
 // ==================== 响应拦截器 ====================
 axios.interceptors.response.use(
     (response) => {
         // 后端自定义的登录过期码
         if (response.data && response.data.code === '1001') {
-            session.removeUser();
-            session.removeToken();
-            location.href = './';
+            handleUnLogin();
             return Promise.reject(new Error('登录已过期，请重新登录'));
         }
         return response;
@@ -54,9 +61,7 @@ axios.interceptors.response.use(
     (error) => {
         const status = error.response?.status;
         if (status === 401) {
-            session.removeUser();
-            session.removeToken();
-            location.href = './';
+            handleUnLogin();
         } else {
             const msg = error.response?.data?.msg
                 || (status >= 500 && '服务器错误，请稍后重试')

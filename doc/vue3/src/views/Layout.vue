@@ -239,8 +239,7 @@ function pwdSubmit() {
 function logout() {
     proxy.$modal.confirm('确定退出吗?', '提示', {}).then(function() {
         proxy.request.post("/admin/logout", null, {rejectRepeat: false}).then((res) => {
-            proxy.session.removeUser();
-            proxy.session.removeToken();
+            proxy.session.clearAuth();
             proxy.removeDynamicLoaded();
         }).then(() => {
             router.push({path: '/login'});
