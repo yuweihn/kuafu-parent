@@ -383,6 +383,10 @@ public abstract class StrUtil {
 		if (path == null) {
 			return null;
 		}
+		path = path.trim();
+		if (path.isEmpty()) {
+			return path;
+		}
 
 		// 1. 统一分隔符：反斜杠全部转成 "/"
 		String unified = path.trim().replace('\\', '/');
@@ -399,9 +403,9 @@ public abstract class StrUtil {
 		// 3. 用单个 "/" 拼接，并保证以 "/" 开头
 		return "/" + String.join("/", parts);
 	}
-	public static String normalizePath(String path, String def) {
+	public static String normalizePath(String path, String defaultPath) {
 		String normalized = normalizePath(path);
-		return normalized == null || normalized.isEmpty() ? def : normalized;
+		return normalized == null || normalized.isEmpty() ? defaultPath : normalized;
 	}
 
 	/**
